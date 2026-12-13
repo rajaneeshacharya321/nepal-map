@@ -1,0 +1,8 @@
+__MACOSX/
+.DS_Store
+__pycache__/
+app/.setup_done
+app/backup/
+app/_test.html
+# full-size ward file is over GitHub's 100 MB limit; app uses data/min/
+app/data/wards.geojson

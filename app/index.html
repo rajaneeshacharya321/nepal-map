@@ -1,0 +1,4528 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Nepal Political Map - Bold Ward Borders</title>
+  <!-- UI_V28_PDF_EXPORT_FASTER_REDRAW_SEARCH_FROM_V27E -->
+  <!-- UI_V27E_INCREASED_SAFEGUARD_LIMIT_FROM_V27D -->
+  <!-- UI_V27D_RESET_COLOURS_AUTOUNLOCK_FROM_V27C -->
+  <!-- UI_V27C_ALIGNED_HIGHER_BORDERS_FROM_V27B -->
+  <!-- UI_V27B_WARD_VISIBILITY_FIX_FROM_V27 -->
+  <!-- UI_V27_HIDDEN_CONTROLS_UP -->
+  <!-- UI_V26_RECENT_ONLY_AFTER_APPLY -->
+  <!-- UI_V25_HIDDEN_PANEL_LAYOUT -->
+  <!-- UI_V24_LAYOUT_FIX_RESET_LOCK -->
+  <!-- UI_V23_RESET_MAP_TOP_LEFT -->
+  <!-- UI_V22_RESET_RECENT_COLOURS -->
+  <!-- UI_V21_UNDO_REDO_WHITE_TOP -->
+  <!-- UI_V20_HIGHER_BORDERS_TRUE_TOGGLE -->
+  <!-- UI_V19_STOP_IN_COLUMN_HIGHER_BORDERS -->
+  <!-- UI_V18_DEFAULT_CURSOR_HIDDEN_CUSTOM -->
+  <!-- UI_V17_STOP_FILL_BESIDE_LOCK -->
+  <!-- UI_V16_HIDDEN_STOP_DRAG_CURSOR -->
+  <!-- UI_V15_KEEP_WARD_LABELS_BALANCED_LIMIT -->
+  <!-- UI_V14_PERFORMANCE_MODE -->
+  <!-- UI_V13_CURSOR_STOP_VISIBILITY -->
+  <!-- UI_V12_WARD_VISIBILITY_FIX -->
+  <!-- UI_V11_FILL_CURSOR_RECENT -->
+  <!-- UI_V10_PAINT_MODE_SINGLE_HTML_ONLY -->
+  <!-- UI_V9_COLOUR_BLOCKS_SINGLE_HTML_ONLY -->
+  <!-- COLOUR_UI_V7 -->
+  <!-- PANEL_CLEANUP_V6 -->
+  <!-- PANEL_CLEANUP_V5 -->
+  <!-- NO_WARD_HOVER_FIX_V4 -->
+  <!-- FOOLPROOF_HOVER_FIX_V3 -->
+  <!-- Hover fix v2: district dark blue, municipality dark orange -->
+
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+  <style>
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; overflow: hidden; }
+    body { font-family: Arial, Helvetica, sans-serif; background: #dbeef6; }
+
+    #map {
+      width: 100vw;
+      height: 100vh;
+      background:
+        radial-gradient(circle at 35% 25%, #ffffff 0%, #eef9fd 46%, #b9dbe8 100%);
+    }
+
+    .leaflet-control-attribution { display: none; }
+
+    .panel {
+      position: absolute;
+      z-index: 1000;
+      top: 12px;
+      right: 12px;
+      width: 455px;
+      max-width: calc(100vw - 24px);
+      max-height: calc(100vh - 24px);
+      overflow: hidden;
+      background: rgba(255,255,255,0.97);
+      border: 2px solid rgba(15,23,42,0.18);
+      border-radius: 16px;
+      box-shadow: 0 14px 42px rgba(15,23,42,0.25);
+      padding: 0;
+      color: #0f172a;
+      line-height: 1.35;
+      transition: width .18s ease, padding .18s ease;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 0;
+      padding: 12px 14px 8px;
+      background: rgba(255,255,255,0.98);
+      border-bottom: 1px solid rgba(203,213,225,0.9);
+      position: sticky;
+      top: 0;
+      z-index: 3;
+    }
+
+    .panel-body {
+      display: block;
+      max-height: calc(100vh - 78px);
+      overflow-y: auto;
+      padding: 0 14px 14px;
+      scrollbar-width: thin;
+    }
+
+
+
+    .short-title {
+      display: none;
+    }
+
+    .panel.collapsed .full-title {
+      display: none;
+    }
+
+    .panel.collapsed .short-title {
+      display: inline;
+    }
+
+    .panel.collapsed .panel-header {
+      padding: 10px 10px;
+      gap: 8px;
+      justify-content: space-between;
+      overflow: visible;
+    }
+
+    .panel.collapsed h2 {
+      font-size: 18px;
+      line-height: 1.05;
+      margin: 0;
+      white-space: nowrap;
+      flex: 0 0 auto;
+    }
+
+    .panel.collapsed .panel-toggle {
+      padding: 7px 9px;
+      white-space: nowrap;
+      font-size: 12px;
+      flex: 0 0 auto;
+    }
+
+    .panel.collapsed {
+      width: 214px;
+      padding: 0;
+    }
+
+    .panel.collapsed .panel-body { display: none; }
+
+    h2 { margin: 0; font-size: 19px; line-height: 1.15; }
+    p { margin: 5px 0; color: #475569; font-size: 12.7px; }
+
+    .status {
+      margin-top: 8px;
+      padding: 9px;
+      background: #eef2ff;
+      border: 1px solid #c7d2fe;
+      border-radius: 10px;
+      color: #1e1b4b;
+      font-size: 12.8px;
+    }
+
+    .selected {
+      margin-top: 8px;
+      padding: 9px;
+      background: #ecfdf5;
+      border: 1px solid #bbf7d0;
+      border-radius: 10px;
+      color: #064e3b;
+      font-size: 13px;
+    }
+
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      align-items: center;
+      margin-top: 8px;
+    }
+
+    button {
+      border: 0;
+      border-radius: 9px;
+      padding: 8px 10px;
+      background: #111827;
+      color: #fff;
+      font-weight: 700;
+      font-size: 12.3px;
+      cursor: pointer;
+    }
+    button:hover { filter: brightness(1.08); }
+    button.secondary { background: #e5e7eb; color: #111827; }
+    button.blue { background: #1d4ed8; color: #fff; }
+    button.red { background: #991b1b; color: #fff; }
+    .panel-toggle {
+      padding: 7px 10px;
+      border-radius: 9px;
+      background: #0f172a;
+      color: #fff;
+      white-space: nowrap;
+    }
+
+    label.option {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12.2px;
+      color: #334155;
+    }
+
+    input[type=color] {
+      width: 42px;
+      height: 34px;
+      padding: 2px;
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 86px;
+      margin-top: 8px;
+      resize: vertical;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 8px;
+      font-family: Consolas, monospace;
+      font-size: 12px;
+      background: #f8fafc;
+    }
+
+    .ok { color: #166534; font-weight: 900; }
+    .bad { color: #991b1b; font-weight: 900; }
+    .muted { color: #64748b; }
+
+    .mini-lock {
+      position: absolute;
+      right: 12px;
+      top: 72px;
+      z-index: 1001;
+      display: none;
+      align-items: center;
+      gap: 7px;
+      border: 0;
+      border-radius: 999px;
+      padding: 9px 12px;
+      background: rgba(15,23,42,0.96);
+      color: #ffffff;
+      box-shadow: 0 8px 24px rgba(15,23,42,0.25);
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .panel.collapsed ~ .mini-lock {
+      display: inline-flex;
+    }
+
+    .mini-lock.locked {
+      background: rgba(22,101,52,0.96);
+    }
+
+
+    .mini-stop-fill {
+      position: absolute;
+      right: 116px;
+      top: 72px;
+      z-index: 1001;
+      display: none;
+      align-items: center;
+      gap: 6px;
+      border: 0;
+      border-radius: 999px;
+      padding: 9px 12px;
+      background: rgba(229,231,235,0.96);
+      color: #111827;
+      box-shadow: 0 8px 24px rgba(15,23,42,0.22);
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .panel.collapsed ~ .mini-stop-fill {
+      display: inline-flex;
+    }
+
+    .mini-stop-fill:hover {
+      filter: brightness(1.03);
+    }
+
+    .map-nudge {
+      position: absolute;
+      left: 12px;
+      top: 104px;
+      z-index: 1000;
+      background: rgba(255,255,255,0.94);
+      border: 1px solid rgba(15,23,42,0.14);
+      border-radius: 13px;
+      box-shadow: 0 8px 24px rgba(15,23,42,0.18);
+      padding: 8px;
+      display: grid;
+      grid-template-columns: 34px 34px 34px;
+      grid-template-rows: 34px 34px 34px;
+      gap: 5px;
+    }
+
+    .map-nudge button {
+      padding: 0;
+      font-size: 15px;
+      border-radius: 8px;
+      background: #e5e7eb;
+      color: #111827;
+    }
+
+    .map-nudge .empty {
+      visibility: hidden;
+    }
+
+    .legend {
+      position: absolute;
+      left: 12px;
+      bottom: 22px;
+      z-index: 1000;
+      background: rgba(255,255,255,0.94);
+      padding: 10px 12px;
+      border-radius: 13px;
+      border: 1px solid rgba(15,23,42,0.14);
+      box-shadow: 0 8px 24px rgba(15,23,42,0.18);
+      font-size: 13px;
+    }
+    .legend div { margin: 5px 0; }
+    .line {
+      display: inline-block;
+      width: 24px;
+      height: 7px;
+      border-radius: 999px;
+      margin-right: 7px;
+      vertical-align: middle;
+    }
+
+    /* Clean label style: no ugly rounded box, just outlined text */
+    .map-label {
+      pointer-events: none;
+      text-align: center;
+      font-weight: 900;
+      transform: translate(-50%, -50%);
+      line-height: 0.95;
+      font-family: Arial, Helvetica, sans-serif;
+      background: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
+      padding: 0 !important;
+      white-space: normal;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .province-map-label {
+      color: #0b1220;
+      text-transform: uppercase;
+      letter-spacing: 0.55px;
+      text-shadow:
+        -1.3px -1.3px 0 rgba(255,255,255,0.98),
+         1.3px -1.3px 0 rgba(255,255,255,0.98),
+        -1.3px  1.3px 0 rgba(255,255,255,0.98),
+         1.3px  1.3px 0 rgba(255,255,255,0.98),
+         0 0 7px rgba(255,255,255,0.75);
+      -webkit-text-stroke: 0.45px rgba(255,255,255,0.95);
+    }
+
+    .district-map-label {
+      color: #111827;
+      text-shadow:
+        -1.2px -1.2px 0 rgba(255,255,255,0.98),
+         1.2px -1.2px 0 rgba(255,255,255,0.98),
+        -1.2px  1.2px 0 rgba(255,255,255,0.98),
+         1.2px  1.2px 0 rgba(255,255,255,0.98),
+         0 0 7px rgba(255,255,255,0.75);
+      -webkit-text-stroke: 0.38px rgba(255,255,255,0.95);
+    }
+
+    .municipality-map-label {
+      color: #9a3412;
+      text-shadow:
+        -1px -1px 0 rgba(255,255,255,0.98),
+         1px -1px 0 rgba(255,255,255,0.98),
+        -1px  1px 0 rgba(255,255,255,0.98),
+         1px  1px 0 rgba(255,255,255,0.98),
+         0 0 6px rgba(255,255,255,0.70);
+      -webkit-text-stroke: 0.30px rgba(255,255,255,0.95);
+    }
+
+    .ward-map-label {
+      color: #4c1d95;
+      text-shadow:
+        -1.4px -1.4px 0 rgba(255,255,255,0.99),
+         1.4px -1.4px 0 rgba(255,255,255,0.99),
+        -1.4px  1.4px 0 rgba(255,255,255,0.99),
+         1.4px  1.4px 0 rgba(255,255,255,0.99),
+         0 0 8px rgba(255,255,255,0.85);
+      -webkit-text-stroke: 0.65px rgba(255,255,255,0.99);
+    }
+
+    .leaflet-tooltip {
+      border-radius: 7px;
+      border: 1px solid rgba(15,23,42,0.15);
+      box-shadow: 0 4px 14px rgba(15,23,42,0.18);
+      font-weight: 700;
+    }
+
+
+    .fill-card {
+      margin-top: 10px;
+      padding: 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 14px;
+      background: #f8fafc;
+    }
+
+    .fill-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 900;
+      color: #0f172a;
+      margin-bottom: 8px;
+    }
+
+    .current-fill-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .current-fill-row input[type=color] {
+      width: 46px;
+      height: 36px;
+      border-radius: 10px;
+    }
+
+    .quick-fill-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .quick-fill-button {
+      width: 100%;
+      min-height: 31px;
+      border-radius: 9px;
+      border: 1px solid rgba(15,23,42,0.18);
+      cursor: pointer;
+      padding: 5px 7px;
+      background: #ffffff;
+      color: #0f172a;
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 7px;
+      font-size: 12px;
+      font-weight: 800;
+      box-shadow: 0 1px 3px rgba(15,23,42,0.12);
+      transition: transform .12s ease, box-shadow .12s ease, outline-color .12s ease;
+    }
+
+    .quick-fill-button:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 3px 9px rgba(15,23,42,0.18);
+      filter: none;
+    }
+
+    .quick-fill-button.active {
+      outline: 3px solid #111827;
+      outline-offset: 1px;
+      box-shadow: 0 0 0 3px rgba(59,130,246,0.24), 0 3px 10px rgba(15,23,42,0.18);
+      transform: translateY(-1px);
+    }
+
+    .quick-fill-swatch {
+      width: 18px;
+      height: 18px;
+      border-radius: 5px;
+      border: 1px solid rgba(15,23,42,0.26);
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.22);
+      flex: 0 0 auto;
+    }
+
+    .quick-fill-name {
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+
+    .fill-action-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+      margin-top: 9px;
+    }
+
+    .fill-action-row button {
+      padding: 7px 9px;
+    }
+
+    .save-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+      margin-top: 7px;
+    }
+
+    .save-row button {
+      padding: 7px 9px;
+    }
+
+    .mini-note {
+      font-size: 11.5px;
+      color: #64748b;
+      font-weight: 700;
+    }
+
+    .floating-colour-column {
+      position: absolute;
+      right: 12px;
+      top: 108px;
+      z-index: 1001;
+      display: none;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 6px;
+      width: 148px;
+      max-height: calc(100vh - 118px);
+      overflow-y: auto;
+      padding: 8px 7px;
+      background: rgba(255,255,255,0.96);
+      border: 1px solid rgba(15,23,42,0.16);
+      border-radius: 16px;
+      box-shadow: 0 8px 24px rgba(15,23,42,0.22);
+    }
+
+    .panel.collapsed ~ .floating-colour-column {
+      display: flex;
+    }
+
+    .floating-colour-column #floatingQuickFillButtons {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .floating-colour-column .quick-fill-button {
+      width: 100%;
+      min-height: 28px;
+      padding: 4px 6px;
+      border-radius: 9px;
+      font-size: 11.2px;
+      gap: 6px;
+    }
+
+    .floating-colour-column .quick-fill-swatch {
+      width: 16px;
+      height: 16px;
+      border-radius: 5px;
+    }
+
+    .floating-colour-apply {
+      width: 100%;
+      height: 32px;
+      border-radius: 10px;
+      padding: 0;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #111827;
+      color: #ffffff;
+      flex: 0 0 auto;
+      margin-top: 2px;
+    }
+
+
+    .paint-mode-note {
+      margin-top: 8px;
+      padding: 7px 8px;
+      border-radius: 10px;
+      background: #ecfdf5;
+      border: 1px solid #bbf7d0;
+      color: #065f46;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+
+    .recent-fill-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .recent-fill-button {
+      width: 30px;
+      height: 26px;
+      border-radius: 8px;
+      border: 1px solid rgba(15,23,42,0.22);
+      cursor: pointer;
+      padding: 0;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.22), 0 1px 3px rgba(15,23,42,0.14);
+    }
+
+    .recent-fill-button.active {
+      outline: 3px solid #111827;
+      outline-offset: 1px;
+    }
+
+    .fill-mode-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    .fill-mode-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      border-radius: 999px;
+      padding: 6px 9px;
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      color: #334155;
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .fill-mode-pill.on {
+      background: #dcfce7;
+      border-color: #86efac;
+      color: #166534;
+    }
+
+    .floating-stop-fill {
+      width: 100%;
+      height: 28px;
+      border-radius: 10px;
+      padding: 0;
+      font-size: 12px;
+      background: #e5e7eb;
+      color: #111827;
+      margin-top: 2px;
+    }
+
+
+    #map.dragging-map,
+    #map.dragging-map .leaflet-pane,
+    #map.dragging-map canvas,
+    #map.dragging-map svg,
+    #map.dragging-map .leaflet-interactive {
+      cursor: grabbing !important;
+    }
+
+    #map.paint-active.dragging-map,
+    #map.paint-active.dragging-map .leaflet-pane,
+    #map.paint-active.dragging-map canvas,
+    #map.paint-active.dragging-map svg,
+    #map.paint-active.dragging-map .leaflet-interactive {
+      cursor: grabbing !important;
+    }
+
+
+    .floating-custom-colour {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 5px;
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 7px;
+      margin-bottom: 4px;
+    }
+
+    .floating-spectrum-row {
+      display: grid;
+      grid-template-columns: 34px 1fr;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .floating-spectrum-row input[type=color] {
+      width: 34px;
+      height: 30px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      padding: 1px;
+      background: #ffffff;
+    }
+
+    .floating-rgb-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+    }
+
+    .floating-rgb-row input {
+      width: 100%;
+      min-width: 0;
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      padding: 4px 3px;
+      font-size: 11px;
+      font-weight: 800;
+      text-align: center;
+      color: #0f172a;
+      background: #ffffff;
+    }
+
+    .floating-section-title {
+      font-size: 11px;
+      font-weight: 900;
+      color: #0f172a;
+      text-align: center;
+      margin-top: 2px;
+    }
+
+    .floating-recent-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 7px;
+      margin-bottom: 2px;
+    }
+
+    .floating-recent-grid .recent-fill-button {
+      width: 100%;
+      height: 26px;
+      border-radius: 8px;
+    }
+
+
+    .floating-column-stop-fill {
+      width: 100%;
+      min-height: 30px;
+      border-radius: 10px;
+      border: 0;
+      padding: 6px 8px;
+      font-size: 12px;
+      font-weight: 900;
+      background: #e5e7eb;
+      color: #111827;
+      box-shadow: 0 1px 4px rgba(15,23,42,0.14);
+      cursor: pointer;
+    }
+
+    .floating-column-stop-fill:hover {
+      filter: brightness(1.03);
+    }
+
+
+    .floating-border-toggle {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      width: 100%;
+      min-height: 28px;
+      border-radius: 10px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      font-size: 11px;
+      font-weight: 900;
+      color: #0f172a;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .floating-border-toggle input {
+      margin: 0;
+      transform: scale(.9);
+    }
+
+
+    .edit-history-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    .history-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      min-height: 30px;
+      border-radius: 9px;
+      padding: 6px 9px;
+      font-size: 12px;
+      font-weight: 900;
+      background: #e5e7eb;
+      color: #111827;
+      border: 0;
+      cursor: pointer;
+    }
+
+    .history-button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .floating-history-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5px;
+      margin-top: 3px;
+    }
+
+    .floating-history-row .history-button {
+      min-height: 28px;
+      padding: 5px 6px;
+      font-size: 13px;
+    }
+
+
+    .reset-recent-button {
+      border: 0;
+      border-radius: 8px;
+      padding: 5px 7px;
+      font-size: 11px;
+      font-weight: 900;
+      background: #e5e7eb;
+      color: #111827;
+      cursor: pointer;
+    }
+
+    .reset-recent-button:hover {
+      filter: brightness(1.03);
+    }
+
+    .recent-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+
+    .top-left-reset-map {
+      position: absolute;
+      z-index: 1001;
+      top: 12px;
+      left: 54px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid rgba(15,23,42,0.16);
+      border-radius: 10px;
+      padding: 7px 10px;
+      background: rgba(255,255,255,0.95);
+      color: #111827;
+      font-size: 12px;
+      font-weight: 900;
+      box-shadow: 0 6px 18px rgba(15,23,42,0.18);
+      cursor: pointer;
+    }
+
+    .top-left-reset-map:hover {
+      filter: brightness(1.03);
+      transform: translateY(-1px);
+    }
+
+    .search-box {
+      width: 100%;
+      margin-top: 8px;
+      padding: 8px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 13px;
+      background: #ffffff;
+      color: #0f172a;
+    }
+
+    .search-results {
+      display: none;
+      margin-top: 4px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      background: #ffffff;
+      overflow: hidden;
+    }
+
+    .search-hit {
+      display: block;
+      width: 100%;
+      text-align: left;
+      border-radius: 0;
+      background: #ffffff;
+      color: #0f172a;
+      font-weight: 600;
+      font-size: 12.5px;
+      padding: 7px 10px;
+      border-bottom: 1px solid #f1f5f9;
+    }
+
+    .search-hit:hover { background: #eff6ff; filter: none; }
+
+    .top-left-pdf {
+      position: absolute;
+      z-index: 1001;
+      top: 12px;
+      left: 168px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid rgba(15,23,42,0.16);
+      border-radius: 10px;
+      padding: 7px 10px;
+      background: rgba(29,78,216,0.96);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 900;
+      box-shadow: 0 6px 18px rgba(15,23,42,0.18);
+      cursor: pointer;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 3000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: rgba(15,23,42,0.45);
+    }
+
+    .modal-card {
+      width: 380px;
+      max-width: calc(100vw - 24px);
+      max-height: calc(100vh - 24px);
+      overflow-y: auto;
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 20px 60px rgba(15,23,42,0.4);
+      color: #0f172a;
+    }
+
+    .modal-title { font-size: 17px; font-weight: 900; }
+    .modal-field { display: block; margin-top: 10px; font-size: 12.5px; font-weight: 800; color: #334155; }
+    .modal-field input[type=text], .modal-field select {
+      display: block;
+      width: 100%;
+      margin-top: 4px;
+      padding: 8px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 500;
+    }
+    .modal-field .option { margin-right: 12px; margin-top: 4px; font-weight: 600; }
+    .modal-checks { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 10px; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 26px;
+      z-index: 3500;
+      transform: translate(-50%, 12px);
+      max-width: calc(100vw - 32px);
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: rgba(15,23,42,0.94);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 10px 30px rgba(15,23,42,0.35);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .18s ease, transform .18s ease;
+    }
+
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+    @media (max-width: 760px) {
+      .top-left-pdf { top: 12px; left: 150px; padding: 6px 9px; }
+    }
+
+    @media (max-width: 760px) {
+      .panel { left: 8px; right: 8px; width: auto; max-height: 58vh; overflow: hidden; }
+      .panel.collapsed { width: 190px; left: auto; right: 8px; }
+      .mini-lock { right: 8px; top: 72px; }
+      .top-left-reset-map { top: 12px; left: 54px; padding: 6px 9px; }
+      .mini-stop-fill { right: 104px; top: 72px; }
+      .floating-colour-column { right: 8px; top: 108px; }
+      .legend, .map-nudge { display: none; }
+    }
+    /* =====================================================================
+       UI POLISH (v29): design tokens, calmer panel, segmented level switch,
+       one toolbar, saves manager, focus view
+       ===================================================================== */
+    :root {
+      --ink: #0f172a;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --brand: #2563eb;
+      --surface: rgba(255,255,255,0.93);
+    }
+
+    body { font-family: system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color: var(--ink); -webkit-font-smoothing: antialiased; }
+
+    button {
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-family: inherit;
+      font-weight: 650;
+      transition: background-color .15s ease, box-shadow .15s ease, transform .08s ease, filter .15s ease;
+    }
+    button:active { transform: translateY(1px); }
+    button:disabled { opacity: .5; cursor: not-allowed; filter: none; }
+    button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+    button.secondary { background: #eef2f7; color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); }
+    button.secondary:hover { background: #e2e8f0; filter: none; }
+    button.blue { background: var(--brand); }
+    button.danger-confirm { background: #dc2626; color: #fff; }
+    .icon-btn { padding: 6px 10px; }
+
+    .panel {
+      width: 440px;
+      background: var(--surface);
+      -webkit-backdrop-filter: blur(14px) saturate(1.2);
+      backdrop-filter: blur(14px) saturate(1.2);
+      border: 1px solid rgba(15,23,42,0.08);
+      border-radius: 18px;
+      box-shadow: 0 18px 50px rgba(15,23,42,0.22);
+    }
+    .panel-header { background: transparent; padding: 12px 14px 10px; border-bottom: 1px solid var(--line); }
+    .panel-toggle { background: #eef2f7; color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); }
+    .panel-toggle:hover { background: #e2e8f0; filter: none; }
+    h2 { font-size: 18px; letter-spacing: -0.01em; }
+    .panel-body { scrollbar-width: thin; scrollbar-color: #cbd5e1 transparent; }
+
+    .status { background: #f8fafc; border: 1px solid var(--line); color: #334155; font-size: 12px; line-height: 1.45; border-radius: 10px; padding: 8px 10px; }
+    .selected { background: #f8fafc; border: 1px solid var(--line); color: #334155; font-size: 12.5px; padding: 8px 10px; }
+    .fill-card { background: #f8fafc; border: 1px solid var(--line); border-radius: 14px; }
+    .mini-note { color: var(--muted); font-weight: 600; }
+
+    .search-box {
+      margin-top: 10px;
+      padding: 9px 12px 9px 34px;
+      border: 1px solid #dbe3ec;
+      border-radius: 11px;
+      background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-3.5-3.5'/%3E%3C/svg%3E") no-repeat 11px center;
+    }
+    .search-results { border-radius: 11px; box-shadow: 0 8px 22px rgba(15,23,42,0.12); }
+
+    .seg {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 2px;
+      margin-top: 10px;
+      padding: 3px;
+      background: #eef2f7;
+      border-radius: 12px;
+    }
+    .seg button { background: transparent; color: #475569; padding: 7px 4px; border-radius: 9px; font-size: 12px; font-weight: 700; }
+    .seg button:hover { background: rgba(255,255,255,0.65); filter: none; }
+    .seg button.active { background: #fff; color: var(--brand); box-shadow: 0 1px 4px rgba(15,23,42,0.16); }
+
+    .saves-card { margin-top: 10px; padding: 10px 12px; border: 1px solid #bfdbfe; background: linear-gradient(180deg, #eff6ff, #f8fbff); border-radius: 14px; }
+    .saves-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .saves-title { font-size: 11px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; color: #1d4ed8; }
+    .saves-active { font-size: 14px; font-weight: 700; margin-top: 2px; max-width: 250px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .save-badge { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; white-space: nowrap; }
+    .save-badge:empty { display: none; }
+    .save-badge.dirty { background: #fef3c7; color: #92400e; }
+    .save-badge.clean { background: #dcfce7; color: #166534; }
+
+    .toolbar {
+      position: absolute;
+      z-index: 1001;
+      top: 12px;
+      left: 54px;
+      display: flex;
+      gap: 2px;
+      padding: 4px;
+      background: var(--surface);
+      -webkit-backdrop-filter: blur(10px);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(15,23,42,0.1);
+      border-radius: 13px;
+      box-shadow: 0 8px 24px rgba(15,23,42,0.16);
+    }
+    .toolbar button { background: transparent; color: var(--ink); padding: 7px 10px; font-size: 12.5px; border-radius: 9px; box-shadow: none; }
+    .toolbar button:hover { background: #eef2f7; filter: none; }
+    .toolbar button.on { background: #dbeafe; color: #1d4ed8; }
+
+    .map-nudge { opacity: .6; transition: opacity .15s ease; padding: 6px; border-radius: 12px; }
+    .map-nudge:hover { opacity: 1; }
+    .legend { font-size: 12px; padding: 8px 10px; border-radius: 12px; opacity: .94; }
+    .legend div { margin: 3px 0; }
+    .line { height: 5px; }
+
+    .leaflet-tooltip { border-radius: 8px; border: 1px solid rgba(15,23,42,0.12); box-shadow: 0 6px 18px rgba(15,23,42,0.18); font-weight: 650; color: var(--ink); }
+
+    .modal-backdrop { -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
+    .modal-card { border-radius: 18px; padding: 18px; animation: nmPop .14s ease-out; }
+    .saves-modal { width: 580px; }
+    .modal-head { display: flex; align-items: center; justify-content: space-between; }
+    .modal-sub { font-size: 12.5px; color: var(--muted); margin: 4px 0 12px; }
+    .new-save-row { display: flex; gap: 8px; }
+    .new-save-row input { flex: 1; min-width: 0; padding: 9px 11px; border: 1px solid #cbd5e1; border-radius: 10px; font: inherit; font-size: 13px; }
+    .auto-row { display: flex; align-items: center; gap: 7px; margin-top: 10px; font-size: 12.5px; color: #334155; }
+    .saves-list { margin-top: 12px; max-height: 44vh; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding-right: 2px; scrollbar-width: thin; }
+    .save-item { border: 1px solid var(--line); border-radius: 13px; padding: 10px 12px; background: #fff; }
+    .save-item.active { border-color: #93c5fd; background: #f5f9ff; box-shadow: 0 0 0 2px rgba(37,99,235,0.12); }
+    .save-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .save-name { font-weight: 700; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .save-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .save-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .save-actions button { padding: 6px 10px; font-size: 12px; }
+    .rename-input { flex: 1; min-width: 0; padding: 5px 8px; border: 1px solid #93c5fd; border-radius: 8px; font: inherit; font-weight: 700; }
+    .pill { font-size: 10.5px; font-weight: 800; background: var(--brand); color: #fff; border-radius: 999px; padding: 2px 9px; white-space: nowrap; }
+    .saves-empty { padding: 18px; text-align: center; color: var(--muted); font-size: 13px; border: 1px dashed #cbd5e1; border-radius: 12px; }
+
+    .focus-exit {
+      position: fixed;
+      top: 12px;
+      right: 12px;
+      z-index: 2001;
+      display: none;
+      background: rgba(15,23,42,0.85);
+      color: #fff;
+      border-radius: 999px;
+      padding: 8px 14px;
+      opacity: .16;
+      transition: opacity .2s ease;
+    }
+    .focus-exit:hover, .focus-exit:focus-visible { opacity: 1; }
+    body.focus-mode .focus-exit { display: block; }
+    body.focus-mode .panel,
+    body.focus-mode .toolbar,
+    body.focus-mode .floating-colour-column,
+    body.focus-mode .map-nudge,
+    body.focus-mode .legend,
+    body.focus-mode .mini-lock,
+    body.focus-mode .mini-stop-fill,
+    body.focus-mode .leaflet-control-container { display: none !important; }
+
+    /* ---- v30: tabbed, compact panel ---- */
+    .panel { width: 360px; }
+    .tabs { display: flex; gap: 2px; padding: 4px; margin: 10px 14px 4px; background: #eef2f7; border-radius: 12px; }
+    .tabs button { flex: 1; background: transparent; color: #475569; padding: 7px 4px; border-radius: 9px; font-size: 12.5px; box-shadow: none; }
+    .tabs button:hover { background: rgba(255,255,255,0.65); filter: none; }
+    .tabs button.active { background: #fff; color: var(--brand); box-shadow: 0 1px 4px rgba(15,23,42,0.16); }
+    .panel.collapsed .tabs, .panel.collapsed .panel-foot { display: none; }
+    .panel-body { max-height: calc(100vh - 200px); padding-top: 2px; }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; animation: nmPop .14s ease-out; }
+    .seg button { font-size: 11.5px; padding: 7px 2px; }
+    details.opts { margin-top: 10px; border: 1px solid var(--line); border-radius: 12px; background: #f8fafc; }
+    details.opts summary { cursor: pointer; padding: 9px 12px; font-size: 12.5px; font-weight: 700; color: #334155; list-style: none; display: flex; justify-content: space-between; align-items: center; }
+    details.opts summary::-webkit-details-marker { display: none; }
+    details.opts summary::after { content: '\25B8'; color: var(--muted); transition: transform .15s ease; }
+    details.opts[open] summary::after { transform: rotate(90deg); }
+    details.opts > .row { padding: 0 12px 10px; margin-top: 0; }
+    .selected { line-height: 1.55; }
+    .selected .k { display: inline-block; width: 62px; color: var(--muted); font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; }
+    .tools-card { margin-top: 10px; padding: 10px 12px; border: 1px solid var(--line); background: #f8fafc; border-radius: 14px; }
+    .panel-foot { padding: 7px 14px 10px; border-top: 1px solid var(--line); }
+    .panel-foot .status { margin: 0; padding: 0; background: none; border: 0; font-size: 11.5px; color: var(--muted); max-height: 3.3em; overflow: hidden; }
+    .paint-mode-note { margin-top: 0; margin-bottom: 10px; }
+    #quickFillButtons { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+    #quickFillButtons .quick-fill-name { display: none; }
+    #quickFillButtons .quick-fill-button { min-height: 0; padding: 4px; justify-content: center; }
+    #quickFillButtons .quick-fill-swatch { width: 100%; height: 22px; }
+
+    /* ---- v31: polish for the hidden-panel state ---- */
+    .panel.collapsed { width: auto; min-width: 190px; border-radius: 14px; box-shadow: 0 8px 24px rgba(15,23,42,0.16); }
+    .panel.collapsed .panel-header { border-bottom: 0; padding: 8px 8px 8px 14px; }
+    .panel.collapsed h2 { font-size: 15px; }
+    .panel.collapsed .panel-toggle { padding: 6px 12px; border-radius: 999px; }
+    .mini-lock, .mini-stop-fill {
+      padding: 7px 13px; font-size: 12px; font-weight: 700;
+      background: var(--surface); color: var(--ink);
+      -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+      border: 1px solid rgba(15,23,42,0.1);
+      box-shadow: 0 6px 18px rgba(15,23,42,0.14);
+    }
+    .mini-lock:hover, .mini-stop-fill:hover { background: #fff; filter: none; }
+    .mini-lock.locked { background: #dcfce7; color: #166534; border-color: #86efac; }
+    .mini-stop-fill { background: #fee2e2; color: #991b1b; border-color: #fecaca; }
+    .panel.collapsed ~ .mini-stop-fill { display: none; }
+    #map.paint-active ~ .panel.collapsed ~ .mini-stop-fill { display: inline-flex; }
+
+    .floating-colour-column {
+      width: 156px; padding: 10px 9px; gap: 8px; top: 112px;
+      max-height: calc(100vh - 124px);
+      background: var(--surface);
+      -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+      border: 1px solid rgba(15,23,42,0.1); border-radius: 16px;
+      box-shadow: 0 10px 28px rgba(15,23,42,0.18);
+      scrollbar-width: thin; scrollbar-color: #cbd5e1 transparent;
+    }
+    .floating-section-title { font-size: 10.5px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); text-align: left; margin: 2px 0 0; }
+    .floating-colour-column #floatingQuickFillButtons { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+    .floating-colour-column .quick-fill-name { display: none; }
+    .floating-colour-column .quick-fill-button { min-height: 0; padding: 3px; justify-content: center; }
+    .floating-colour-column .quick-fill-swatch { width: 100%; height: 20px; }
+    .floating-recent-grid { flex-direction: row; flex-wrap: wrap; gap: 6px; }
+    .floating-recent-grid .recent-fill-button { width: 28px; height: 24px; }
+    .floating-recent-grid:empty { display: none; }
+    .floating-column-stop-fill { background: #fee2e2; color: #991b1b; box-shadow: none; }
+    .floating-colour-apply { background: var(--brand); }
+    .floating-border-toggle { font-size: 10.5px; padding: 0 4px; white-space: nowrap; }
+    details.opts > .row { gap: 6px 14px; }
+    details.opts .row button { padding: 5px 10px; font-size: 11.5px; }
+    details.opts .mini-note { flex-basis: 100%; margin: -2px 0 2px 22px; font-weight: 600; }
+    details.opts #lockStatus { flex-basis: 100%; font-size: 11.5px; margin-left: 22px; }
+    details.opts > .row + .row { border-top: 1px solid var(--line); padding-top: 9px; }
+
+    @keyframes nmPop { from { opacity: 0; transform: translateY(6px) scale(.98); } to { opacity: 1; transform: none; } }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+    @media (max-width: 760px) {
+      .toolbar { left: 48px; }
+      .toolbar button { padding: 6px 8px; font-size: 12px; }
+      .panel { top: 56px; width: auto; max-height: calc(100vh - 68px); }
+      .saves-modal { width: auto; }
+    }
+  </style>
+</head>
+
+<body>
+  <div id="map"></div>
+
+  <div class="panel" id="controlPanel">
+    <div class="panel-header">
+      <h2><span class="full-title">Nepal Political Map</span><span class="short-title">Nepal Map</span></h2>
+      <button class="panel-toggle" id="panelToggleBtn" onclick="togglePanel()">Hide panel</button>
+    </div>
+
+    <div class="tabs" id="panelTabs" role="tablist">
+      <button type="button" data-tab="map" class="active" onclick="setTab('map')">🗺 Map</button>
+      <button type="button" data-tab="paint" onclick="setTab('paint')">🎨 Paint</button>
+      <button type="button" data-tab="saves" onclick="setTab('saves')">💾 Saves</button>
+    </div>
+
+    <div class="panel-body">
+      <div class="tab-pane active" data-pane="map">
+      
+
+      
+
+      <input class="search-box" id="searchBox" type="search" autocomplete="off" placeholder="Search province, district or municipality..." oninput="runSearch(this.value)" onkeydown="if(event.key==='Enter'){selectSearchHit(0)}">
+      <div class="search-results" id="searchResults"></div>
+
+      <div class="seg" id="levelSeg" role="group" aria-label="Detail level">
+        <button type="button" data-level="province" onclick="switchLevel('province')">Province</button>
+        <button type="button" data-level="district" onclick="switchLevel('district')">District</button>
+        <button type="button" data-level="municipality" onclick="switchLevel('municipality')">Municipality</button>
+        <button type="button" data-level="ward" onclick="switchLevel('ward')">Ward</button>
+      </div>
+
+      <details class="opts" open>
+      <summary>View options</summary>
+      <div class="row">
+        <label class="option"><input type="checkbox" id="labelsToggle" checked onchange="redraw()"> Show labels</label>
+        <label class="option"><input type="checkbox" id="viewportOnlyToggle" checked onchange="redraw()"> Screen-only loading</label>
+        <label class="option"><input type="checkbox" id="higherBordersToggle" onchange="toggleHigherBorders(this.checked)"> Show higher borders</label><span class="mini-note">draws wider ward buffer; higher borders align to ward edges</span>
+      </div>
+
+      <div class="row">
+        <label class="option"><input type="checkbox" id="lockToggle" onchange="toggleLock()"> Lock current level</label>
+        <button class="secondary" onclick="lockCurrentLevel()">Lock now</button>
+        <button class="secondary" onclick="unlockLevel()">Unlock auto</button>
+        <span class="muted" id="lockStatus">auto zoom mode</span>
+      </div>
+      </details>
+
+      <div class="selected">
+        <div><span class="k">Viewing</span> <span id="visibleLevel">loading</span></div>
+        <div><span class="k">Selected</span> <span id="selectedName">none</span> <span class="muted">(<span id="selectedLevel">none</span>)</span></div>
+      </div>
+
+      </div>
+
+      <div class="tab-pane" data-pane="paint">
+      <div class="fill-card">
+        <div class="paint-mode-note">Pick a colour, then click a map area to fill.</div>
+        <div class="fill-title"><span>Colours</span><span class="mini-note">stays active until you stop fill</span></div>
+
+        <div class="fill-mode-row"><span class="fill-mode-pill" id="paintModeText">Fill mode: OFF</span><button class="secondary" onclick="disableFillMode()">Stop fill</button></div>
+        <div class="current-fill-row">
+          <input id="chosenColor" type="color" value="#ffcc00" onchange="setFillColor(this.value)">
+          <button onclick="applyColor()">Apply selected</button>
+          <button class="secondary" onclick="clearSelectedColor()">Clear selected</button>
+        </div>
+
+        <div class="quick-fill-grid" id="quickFillButtons"></div>
+
+        <div class="recent-title-row">
+          <div class="mini-note">Recent colours</div>
+          <button class="reset-recent-button" onclick="resetRecentColors()" title="Clear recent colours">Reset recent</button>
+        </div>
+        <div class="recent-fill-grid" id="recentFillButtons"></div>
+
+        <div class="edit-history-row">
+          <button class="history-button" id="undoBtnMain" onclick="undoColorChange()" title="Undo last colour fill">↶ Undo</button>
+          <button class="history-button" id="redoBtnMain" onclick="redoColorChange()" title="Redo colour fill">↷ Redo</button>
+        </div>
+
+      </div>
+
+      </div>
+
+      <div class="tab-pane" data-pane="saves">
+      <div class="saves-card" id="savesCard">
+        <div class="saves-head">
+          <div>
+            <div class="saves-title">Saves</div>
+            <div class="saves-active" id="savesActiveLabel">Working map (not saved yet)</div>
+          </div>
+          <span class="save-badge" id="saveBadge"></span>
+        </div>
+        <div class="row" style="margin-top:8px">
+          <button class="blue" id="saveQuickBtn" onclick="quickSave()" title="Ctrl+S">Save</button>
+          <button class="secondary" onclick="openSavesDialog()">All saves…</button>
+        </div>
+      </div>
+
+      <div class="tools-card">
+        <div class="saves-title" style="color:#334155">Export &amp; view</div>
+        <div class="row">
+          <button class="blue" onclick="openPdfDialog()" title="Download the map as a PDF">⬇ Download PDF</button>
+          <button class="secondary" onclick="toggleFocus()" title="Hide all controls (F)">⛶ Focus view</button>
+        </div>
+        <div class="mini-note" style="margin-top:6px">The PDF includes your colours, borders and names. In focus view, press Esc to bring the controls back.</div>
+      </div>
+
+      <textarea id="output" style="display:none"></textarea>
+      </div>
+    </div>
+    <div class="panel-foot"><div class="status" id="status">Loading files...</div></div>
+  </div>
+
+  <div class="toolbar" id="mapToolbar">
+    <button type="button" id="topLeftResetMapBtn" onclick="resetNepal()" title="Clear all filled map colours">↺ Reset</button>
+    <button type="button" onclick="openSavesDialog()" title="Save the map and switch between saves (Ctrl+S saves)">💾 Saves</button>
+    <button type="button" id="topLeftPdfBtn" onclick="openPdfDialog()" title="Download the map as a PDF">⬇ PDF</button>
+    <button type="button" id="focusBtn" onclick="toggleFocus()" title="Focus view: hide everything except the map (F)">⛶ Focus</button>
+  </div>
+  <button type="button" class="focus-exit" id="focusExit" onclick="toggleFocus(false)" title="Exit focus view (Esc or F)">Exit focus</button>
+
+  <button class="mini-lock" id="miniLockBtn" onclick="toggleMiniLock()" title="Lock or unlock the current level">🔓 Auto</button>
+
+  <button class="mini-stop-fill" id="miniStopFillBtn" onclick="disableFillMode()" title="Stop fill mode">Stop fill</button>
+
+  <div class="floating-colour-column" id="floatingColourColumn" title="Quick fill colours">
+    <button class="floating-column-stop-fill" onclick="disableFillMode()" title="Stop fill mode">Stop fill</button>
+    <div class="floating-history-row">
+      <button class="history-button" id="undoBtnFloat" onclick="undoColorChange()" title="Undo last colour fill">↶</button>
+      <button class="history-button" id="redoBtnFloat" onclick="redoColorChange()" title="Redo colour fill">↷</button>
+    </div>
+    <label class="floating-border-toggle" title="Show municipality borders in ward mode"><input type="checkbox" id="floatingHigherBordersToggle" onchange="toggleHigherBorders(this.checked)"> Show higher borders</label>
+    <div class="floating-custom-colour">
+      <div class="floating-section-title">Custom</div>
+      <div class="floating-spectrum-row">
+        <input id="floatingChosenColor" type="color" value="#ffcc00" onchange="setFillColor(this.value)">
+        <button class="floating-colour-apply" onclick="applyColor()" title="Apply current colour">Apply</button>
+      </div>
+      <div class="floating-rgb-row">
+        <input id="rgbR" type="number" min="0" max="255" placeholder="R" onchange="setFillColorFromRgb()">
+        <input id="rgbG" type="number" min="0" max="255" placeholder="G" onchange="setFillColorFromRgb()">
+        <input id="rgbB" type="number" min="0" max="255" placeholder="B" onchange="setFillColorFromRgb()">
+      </div>
+    </div>
+
+    <div class="recent-title-row" style="margin-top:2px;">
+      <div class="floating-section-title" style="margin:0;">Recent</div>
+      <button class="reset-recent-button" onclick="resetRecentColors()" title="Clear recent colours">Reset</button>
+    </div>
+    <div class="floating-recent-grid" id="floatingRecentFillButtons"></div>
+
+    <div class="floating-section-title">Standard</div>
+    <div id="floatingQuickFillButtons"></div>
+  </div>
+
+  <div class="map-nudge" title="Move the map view">
+    <span class="empty"></span>
+    <button onclick="nudgeMap('up')" title="Move map up">↑</button>
+    <span class="empty"></span>
+    <button onclick="nudgeMap('left')" title="Move map left">←</button>
+    <button onclick="fitNepal()" title="Show the whole of Nepal">⌂</button>
+    <button onclick="nudgeMap('right')" title="Move map right">→</button>
+    <span class="empty"></span>
+    <button onclick="nudgeMap('down')" title="Move map down">↓</button>
+    <span class="empty"></span>
+  </div>
+
+  <div class="legend">
+    <div><b>Border guide</b></div>
+    <div><span class="line" style="background:#020617"></span>Province border</div>
+    <div><span class="line" style="background:#1d4ed8"></span>District border</div>
+    <div><span class="line" style="background:#ea580c"></span>Municipality border</div>
+    <div><span class="line" style="background:#7e22ce"></span>Ward outer border</div>
+    <div><span class="line" style="background:#0f172a"></span>Shared ward edge</div>
+    <div><span class="line" style="background:#ea580c"></span>Aligned higher border</div>
+  </div>
+
+  <div class="modal-backdrop" id="savesModal" onmousedown="if(event.target===this)closeSavesDialog()">
+    <div class="modal-card saves-modal">
+      <div class="modal-head">
+        <div class="modal-title">Saves</div>
+        <button class="secondary icon-btn" onclick="closeSavesDialog()" title="Close (Esc)">✕</button>
+      </div>
+      <p class="modal-sub">A save keeps your colours and the map position. Open one to continue editing it; Update writes your latest edits back into it.</p>
+      <div class="mini-note" id="storageNote" style="margin:-6px 0 10px"></div>
+
+      <div class="new-save-row">
+        <input id="newSaveName" type="text" maxlength="60" placeholder="Name for a new save, e.g. Election draft 1" onkeydown="if(event.key==='Enter')createSaveFromInput()">
+        <button class="blue" onclick="createSaveFromInput()">Save as new</button>
+      </div>
+
+      <label class="auto-row"><input type="checkbox" id="autoUpdateToggle" onchange="setAutoUpdate(this.checked)"> Keep the open save updated automatically while I edit</label>
+
+      <div id="savesList" class="saves-list"></div>
+
+      <div class="modal-actions" style="justify-content:space-between">
+        <div class="row" style="margin:0">
+          <button class="secondary" onclick="exportSaves()" title="Download all saves as one file (a backup)">Export all</button>
+          <button class="secondary" onclick="document.getElementById('savesImportInput').click()" title="Add saves from an exported file">Import</button>
+          <input id="savesImportInput" type="file" accept="application/json,.json" style="display:none" onchange="importSaves(event)">
+        </div>
+        <button class="secondary" onclick="closeSavesDialog()">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="pdfModal" onmousedown="if(event.target===this)closePdfDialog()">
+    <div class="modal-card">
+      <div class="modal-title">Download map as PDF</div>
+      <p>Saves the map as shown: your colour edits, borders and names. Panels, buttons and other widgets are left out.</p>
+
+      <label class="modal-field">Title (optional)
+        <input id="pdfTitle" type="text" maxlength="80" placeholder="e.g. Election results">
+      </label>
+
+      <div class="modal-field">Area
+        <div>
+          <label class="option"><input type="radio" name="pdfArea" value="view" checked> Current view</label>
+          <label class="option"><input type="radio" name="pdfArea" value="nepal"> Whole Nepal</label>
+        </div>
+      </div>
+
+      <label class="modal-field">Paper
+        <select id="pdfPaper">
+          <option value="A4">A4</option>
+          <option value="A3">A3</option>
+          <option value="Letter">Letter</option>
+        </select>
+      </label>
+
+      <div class="modal-checks">
+        <label class="option"><input type="checkbox" id="pdfLabels" checked> Names / labels</label>
+        <label class="option"><input type="checkbox" id="pdfLegend" checked> Border legend</label>
+        <label class="option"><input type="checkbox" id="pdfScale" checked> Scale bar</label>
+      </div>
+
+      <div class="mini-note" id="pdfInfo" style="margin-top:10px"></div>
+
+      <div class="modal-actions">
+        <button class="secondary" onclick="closePdfDialog()">Cancel</button>
+        <button class="blue" id="pdfGoBtn" onclick="runPdfExport()">Download PDF</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/topojson-client@3"></script>
+  <script src="https://unpkg.com/polylabel@1.1.0/polylabel.min.js"></script>
+
+  <script>
+    const map = L.map('map', {
+      center: [28.3949, 84.1240],
+      zoom: 7,
+      minZoom: 5,
+      maxZoom: 18,
+      zoomSnap: 0.25,
+      preferCanvas: true,
+      maxBoundsViscosity: 0.12
+    });
+
+    L.control.scale({ imperial: false, metric: true }).addTo(map);
+    const fastCanvasRenderer = L.canvas({ padding: 0.5 });
+
+    const files = {
+      province: 'data/provinces.geojson',
+      district: 'data/districts.geojson',
+      municipality: 'data/municipalities.geojson',
+      ward: 'data/wards.geojson'
+    };
+
+    // Compact copies written by tools/optimize_data.js (about 3x smaller); the app falls back to the files above.
+    const filesMin = {
+      province: 'data/min/provinces.geojson',
+      district: 'data/min/districts.geojson',
+      municipality: 'data/min/municipalities.geojson',
+      ward: 'data/min/wards.geojson'
+    };
+
+    const optionalNamedDistrictSources = [
+      'data/districts_named.geojson',
+      'https://raw.githubusercontent.com/Acesmndr/nepal-geojson/master/generated-geojson/nepal-with-districts-acesmndr.geojson',
+      'https://raw.githubusercontent.com/mesaugat/geoJSON-Nepal/master/nepal-districts-new.geojson'
+    ];
+
+    const data = {
+      province: emptyCollection(),
+      district: emptyCollection(),
+      districtNamed: emptyCollection(),
+      municipality: emptyCollection(),
+      ward: emptyCollection()
+    };
+
+    const meta = { province: {}, district: {}, districtNamed: {}, municipality: {}, ward: {} };
+
+    const border = {
+      province: '#020617',
+      district: '#001f5c',
+      municipality: '#7c2d12',
+      ward: '#0f172a'
+    };
+
+    const quickFillColors = [
+      { name: 'White', hex: '#ffffff' },
+      { name: 'Red', hex: '#ef4444' },
+      { name: 'Rose', hex: '#f43f5e' },
+      { name: 'Pink', hex: '#ec4899' },
+      { name: 'Orange', hex: '#f97316' },
+      { name: 'Amber', hex: '#f59e0b' },
+      { name: 'Yellow', hex: '#eab308' },
+      { name: 'Lime', hex: '#84cc16' },
+      { name: 'Green', hex: '#22c55e' },
+      { name: 'Emerald', hex: '#10b981' },
+      { name: 'Teal', hex: '#14b8a6' },
+      { name: 'Cyan', hex: '#06b6d4' },
+      { name: 'Sky', hex: '#0ea5e9' },
+      { name: 'Blue', hex: '#3b82f6' },
+      { name: 'Indigo', hex: '#6366f1' },
+      { name: 'Violet', hex: '#8b5cf6' },
+      { name: 'Purple', hex: '#a855f7' },
+      { name: 'Brown', hex: '#92400e' },
+      { name: 'Slate', hex: '#64748b' },
+      { name: 'Gray', hex: '#6b7280' },
+      { name: 'Black', hex: '#111827' }
+    ];
+
+    const provincePalette = ['#ef4444', '#f59e0b', '#60a5fa', '#22c55e', '#22d3ee', '#8b5cf6', '#ec4899'];
+
+    const wardContrastPalette = [
+      '#ef4444', '#f59e0b', '#22c55e', '#3b82f6', '#a855f7',
+      '#ec4899', '#14b8a6', '#f97316', '#84cc16', '#06b6d4',
+      '#eab308', '#8b5cf6'
+    ];
+
+    function hashString(value) {
+      let h = 0;
+      const s = String(value || '');
+      for (let i = 0; i < s.length; i++) {
+        h = ((h << 5) - h + s.charCodeAt(i)) | 0;
+      }
+      return Math.abs(h);
+    }
+
+    const knownProvinceColors = {
+      'koshi': '#ef4444',
+      'province 1': '#ef4444',
+      'province no 1': '#ef4444',
+      'province no. 1': '#ef4444',
+      'madhesh': '#f59e0b',
+      'madhesh province': '#f59e0b',
+      'province 2': '#f59e0b',
+      'province no 2': '#f59e0b',
+      'province no. 2': '#f59e0b',
+      'bagmati': '#60a5fa',
+      'bagamati': '#60a5fa',
+      'gandaki': '#22c55e',
+      'lumbini': '#22d3ee',
+      'karnali': '#8b5cf6',
+      'sudurpashchim': '#ec4899',
+      'sudurpaschim': '#ec4899',
+      'sudur pashchim': '#ec4899',
+      'far-western': '#ec4899'
+    };
+
+    const provinceNumberNames = {
+      '1': 'Koshi', '01': 'Koshi', 'province 1': 'Koshi',
+      '2': 'Madhesh', '02': 'Madhesh', 'province 2': 'Madhesh',
+      '3': 'Bagmati', '03': 'Bagmati', 'province 3': 'Bagmati',
+      '4': 'Gandaki', '04': 'Gandaki', 'province 4': 'Gandaki',
+      '5': 'Lumbini', '05': 'Lumbini', 'province 5': 'Lumbini',
+      '6': 'Karnali', '06': 'Karnali', 'province 6': 'Karnali',
+      '7': 'Sudurpashchim', '07': 'Sudurpashchim', 'province 7': 'Sudurpashchim'
+    };
+
+    const state = {
+      currentLevel: '',
+      currentLayer: null,
+      selected: null,
+      selectedBounds: null,
+      nepalBounds: null,
+      timer: null,
+      lockedLevel: '',
+      colors: loadColors(),
+      paintOnClick: false,
+      recentColors: loadRecentColors(),
+      showHigherBorders: false,
+      wardsReady: false,
+      wardsPromise: null,
+      wardsFailed: false,
+      wardWaiting: false,
+      currentGeo: null,
+      selectedLayer: null,
+      layerSig: '',
+      hoverTip: null,
+      searchHits: [],
+      undoStack: [],
+      redoStack: [],
+      lookup: {
+        provinceColor: new Map(),
+        districtProvince: new Map(),
+        municipalityDistrict: new Map(),
+        municipalityProvince: new Map(),
+        derivedDistrictName: new Map()
+      }
+    };
+
+    function emptyCollection() {
+      return { type: 'FeatureCollection', features: [] };
+    }
+
+    function loadColors() {
+      try {
+        const saved = JSON.parse(localStorage.getItem('nepalPoliticalBlankFillFromUploadV1') || '{}');
+        return {
+          province: saved.province || {},
+          district: saved.district || {},
+          municipality: saved.municipality || {},
+          ward: saved.ward || {}
+        };
+      } catch {
+        return { province: {}, district: {}, municipality: {}, ward: {} };
+      }
+    }
+
+    function saveColors() {
+      try { localStorage.setItem('nepalPoliticalBlankFillFromUploadV1', JSON.stringify(state.colors)); } catch (e) { /* storage full or blocked */ }
+      try { if (typeof serverMirror === 'function') serverMirror('colors', state.colors); } catch (e) {}
+      if (typeof onColorsChanged === 'function') onColorsChanged();
+    }
+
+    function normalize(value) {
+      return String(value || '')
+        .trim()
+        .toLowerCase()
+        .replace(/_/g, ' ')
+        .replace(/[()]/g, '')
+        .replace(/province\s*no\.?/g, 'province no')
+        .replace(/\s+/g, ' ');
+    }
+
+    function readProp(feature, keys) {
+      const p = feature && feature.properties ? feature.properties : {};
+      for (const k of keys) {
+        if (p[k] !== undefined && p[k] !== null && String(p[k]).trim() !== '') return String(p[k]).trim();
+      }
+
+      const lower = {};
+      Object.keys(p).forEach(k => lower[k.toLowerCase()] = k);
+      for (const k of keys) {
+        const actual = lower[String(k).toLowerCase()];
+        if (actual && p[actual] !== undefined && p[actual] !== null && String(p[actual]).trim() !== '') {
+          return String(p[actual]).trim();
+        }
+      }
+      return '';
+    }
+
+    function propsAsSearchText(feature) {
+      const p = feature && feature.properties ? feature.properties : {};
+      return Object.values(p).map(v => String(v || '')).join(' | ');
+    }
+
+    function readableFallbackName(feature, level) {
+      const p = feature && feature.properties ? feature.properties : {};
+      const bad = new Set(['@id','id','fid','objectid','object_id','shape_leng','shape_area','area','length','admin_level','boundary','type','osm_id','osm_type','source','timestamp','wikidata','wikipedia','note']);
+      const preferred = {
+        province: ['province','pradesh','state','adm1','name'],
+        district: ['district','dist','adm2','name'],
+        municipality: ['municipality','palika','gapa','napa','local','adm3','name'],
+        ward: ['ward','wno','ref','name']
+      }[level] || ['name'];
+
+      const entries = Object.entries(p)
+        .filter(([k, v]) => v !== null && v !== undefined && String(v).trim() !== '')
+        .map(([k, v]) => [String(k), String(v).trim()])
+        .filter(([k]) => !bad.has(k.toLowerCase()))
+        .filter(([, v]) => String(v).length <= 90);
+
+      for (const word of preferred) {
+        const found = entries.find(([k]) => k.toLowerCase().includes(word));
+        if (found) return found[1];
+      }
+
+      const readable = entries.find(([, v]) => /[A-Za-z\u0900-\u097F]/.test(v) && !/polygon|multipolygon|relation|administrative/i.test(v));
+      return readable ? readable[1] : '';
+    }
+
+    function cleanProvinceDisplay(raw) {
+      const n = normalize(raw);
+      if (provinceNumberNames[n]) return provinceNumberNames[n];
+
+      const m = String(raw || '').match(/\d+/);
+      if (m && provinceNumberNames[m[0]]) return provinceNumberNames[m[0]];
+
+      if (n === 'sudurpaschim' || n === 'sudur pashchim') return 'Sudurpashchim';
+      if (n === 'bagamati') return 'Bagmati';
+      if (!n) return '';
+      return String(raw).replace(/\s*province$/i, '').trim();
+    }
+
+    function provinceName(f) {
+      const raw = readProp(f, ['province','Province','PROVINCE','PR_NAME','province_name','Province_Name','ADM1_EN','ADM1_NAME','STATE_NAME','NAME_1','shapeName','ShapeName','name:en','name_en','name','Name','NAME']) || readableFallbackName(f, 'province');
+      return cleanProvinceDisplay(raw);
+    }
+
+    function parentProvince(f) {
+      const raw = readProp(f, ['province','Province','PROVINCE','PR_NAME','province_name','ADM1_EN','ADM1_NAME','STATE_NAME','NAME_1']);
+      return cleanProvinceDisplay(raw);
+    }
+
+    function parentDistrict(f) {
+      return readProp(f, ['district','District','DISTRICT','DIST_EN','DIST_ENGLISH','DISTRICT_N','DISTRICT_NAME','district_name','District_Name','DNAME','D_Name','ADM2_EN','ADM2_NAME','NAME_2']);
+    }
+
+    function parentMunicipality(f) {
+      return readProp(f, ['municipality','Municipality','MUNICIPALITY','municipality_name','local_level','LOCAL_LEVEL','GaPa_NaPa','GAPA_NAPA','gapa_napa','PALIKA','PALIKA_EN','ADM3_EN','ADM3_NAME','NAME_3']);
+    }
+
+    function districtNameDirect(f) {
+      const raw = readProp(f, ['district','District','DISTRICT','DIST_EN','DIST_ENGLISH','DISTRICT_N','DISTRICT_NAME','district_name','District_Name','DNAME','D_Name','ADM2_EN','ADM2_NAME','NAME_2','shapeName','ShapeName','name:en','name_en','name','Name','NAME']);
+      if (raw && !/^\d+$/.test(raw.trim())) return raw.replace(/\s+district$/i, '').trim();
+      return '';
+    }
+
+    function districtName(f) {
+      if (f._derivedDistrictName) return f._derivedDistrictName;
+      const direct = districtNameDirect(f);
+      if (direct) return direct;
+
+      const byId = state.lookup.derivedDistrictName.get(f._id);
+      if (byId) return byId;
+
+      return '';
+    }
+
+    function municipalityName(f) {
+      const raw = readProp(f, ['municipality','Municipality','MUNICIPALITY','municipality_name','local_level','LOCAL_LEVEL','locallevel','LOCALLEVEL','GaPa_NaPa','GAPA_NAPA','gapa_napa','PALIKA','PALIKA_EN','GaPa_NaPa_en','GaPa_NaPa_N','ADM3_EN','ADM3_NAME','NAME_3','shapeName','ShapeName','name:en','name_en','name','Name','NAME']) || readableFallbackName(f, 'municipality');
+      return String(raw || '').replace(/\s+(Rural Municipality|Municipality|Metropolitan City|Sub-Metropolitan City)$/i, '').trim() || raw;
+    }
+
+    function wardNumber(f) {
+      const raw = readProp(f, ['ward','Ward','WARD','ward_no','WARD_NO','ward_num','WARD_NUM','wardnum','WNO','wno','ref','REF','name:en','name_en','NAME_4','shapeName','ShapeName','name','Name','NAME']) || readableFallbackName(f, 'ward');
+      if (!raw) return '';
+      const english = String(raw).match(/\d+/);
+      if (english) return english[0];
+
+      const nepaliDigits = '०१२३४५६७८९';
+      const nepali = String(raw).match(/[०-९]+/);
+      if (nepali) return nepali[0].split('').map(ch => nepaliDigits.indexOf(ch)).join('');
+
+      return raw;
+    }
+
+    function districtOf(f) {
+      return parentDistrict(f) || districtName(f) || state.lookup.municipalityDistrict.get(normalize(parentMunicipality(f) || municipalityName(f))) || '';
+    }
+
+    function municipalityOf(f) {
+      return parentMunicipality(f) || municipalityName(f) || '';
+    }
+
+    function provinceOf(f) {
+      const direct = parentProvince(f) || provinceName(f);
+      if (direct) return direct;
+
+      const d = districtOf(f);
+      if (d && state.lookup.districtProvince.has(normalize(d))) return state.lookup.districtProvince.get(normalize(d));
+
+      const m = municipalityOf(f);
+      const key = `${normalize(d)}|${normalize(m)}`;
+      if (state.lookup.municipalityProvince.has(key)) return state.lookup.municipalityProvince.get(key);
+
+      return 'Nepal';
+    }
+
+    function keyFor(level, f) {
+      if (level === 'province') return normalize(provinceOf(f));
+      if (level === 'district') return `${normalize(provinceOf(f))}|${normalize(districtName(f) || districtOf(f))}|${f._id}`;
+      if (level === 'municipality') return `${normalize(provinceOf(f))}|${normalize(districtOf(f))}|${normalize(municipalityName(f) || municipalityOf(f))}|${f._id}`;
+      return `${normalize(provinceOf(f))}|${normalize(districtOf(f))}|${normalize(municipalityOf(f))}|ward-${normalize(wardNumber(f))}|${f._id}`;
+    }
+
+    function labelFor(level, f) {
+      if (level === 'province') return provinceName(f) || provinceOf(f) || 'Province';
+      if (level === 'district') return districtName(f) || districtOf(f) || 'District';
+      if (level === 'municipality') return municipalityName(f) || municipalityOf(f) || 'Municipality';
+      const w = wardNumber(f);
+      return w ? String(w).replace(/^ward\s*/i, '').replace(/^no\.?\s*/i, '') : '';
+    }
+
+    function hoverLabelFor(level, f) {
+      const label = labelFor(level, f);
+      if (level === 'ward') {
+        const muni = municipalityOf(f) || municipalityName(f);
+        return muni && label ? `${muni} - Ward ${label}` : (label ? `Ward ${label}` : '');
+      }
+      return label;
+    }
+
+    function defaultProvinceColor(province) {
+      const p = normalize(province);
+      if (knownProvinceColors[p]) return knownProvinceColors[p];
+      if (state.lookup.provinceColor.has(p)) return state.lookup.provinceColor.get(p);
+      return '#cbd5e1';
+    }
+
+    function defaultWardColor(f) {
+      const w = parseInt(wardNumber(f), 10);
+      const muni = normalize(municipalityOf(f) || municipalityName(f) || keyFor('municipality', f));
+
+      // Ward 1, 2, 3... inside each municipality rotate through different colours.
+      // If ward number is missing, use a stable hash.
+      const index = Number.isFinite(w)
+        ? (w - 1)
+        : hashString(`${muni}|${keyFor('ward', f)}`);
+
+      return wardContrastPalette[index % wardContrastPalette.length];
+    }
+
+    function fillColor(level, f) {
+      // Only the key for the level being drawn is computed (the old version built all four keys per feature).
+      if (level === 'province') {
+        return state.colors.province[normalize(provinceOf(f))] || defaultProvinceColor(provinceOf(f));
+      }
+
+      // Districts, municipalities and wards start blank/white until a colour is applied.
+      if (level === 'district') return state.colors.district[keyFor('district', f)] || '#ffffff';
+      if (level === 'municipality') return state.colors.municipality[keyFor('municipality', f)] || '#ffffff';
+      if (level === 'ward') return state.colors.ward[keyFor('ward', f)] || '#ffffff';
+
+      return '#ffffff';
+    }
+
+    function styleFor(level, f) {
+      return {
+        color: border[level],
+        weight: { province: 5.8, district: 4.4, municipality: 3.0, ward: 1.15 }[level],
+        opacity: 1,
+        fillColor: fillColor(level, f),
+        fillOpacity: { province: 0.76, district: 0.9, municipality: 0.9, ward: 0.94 }[level],
+        lineJoin: 'round'
+      };
+    }
+
+    function hoverStyle(level) {
+      // Visible hover colours for white-filled map layers.
+      // District = darker blue version of district border.
+      // Municipality = darker orange/brown version of municipality border.
+      // Ward = darker purple, but ward hover is not changed elsewhere unless the file already uses it.
+      const hoverBorder = {
+        province: '#111827',
+        district: '#001f5c',
+        municipality: '#7c2d12'
+      }[level] || '#111827';
+
+      return {
+        color: hoverBorder,
+        weight: { province: 8.0, district: 6.4, municipality: 5.2, ward: 3.0 }[level],
+        opacity: 1
+      };
+    }
+
+    function flattenCoords(coords, out = []) {
+      if (!Array.isArray(coords)) return out;
+      if (typeof coords[0] === 'number' && typeof coords[1] === 'number') out.push(coords);
+      else coords.forEach(c => flattenCoords(c, out));
+      return out;
+    }
+
+    function featureBounds(feature) {
+      const g = feature.geometry;
+      if (!g || !g.coordinates) return null;
+
+      let minLng = Infinity, minLat = Infinity, maxLng = -Infinity, maxLat = -Infinity;
+      (function walk(c) {
+        if (typeof c[0] === 'number') {
+          if (c[0] < minLng) minLng = c[0];
+          if (c[0] > maxLng) maxLng = c[0];
+          if (c[1] < minLat) minLat = c[1];
+          if (c[1] > maxLat) maxLat = c[1];
+          return;
+        }
+        for (let i = 0; i < c.length; i++) walk(c[i]);
+      })(g.coordinates);
+
+      if (minLng === Infinity) return null;
+      return { minLng, minLat, maxLng, maxLat };
+    }
+
+    function boundsIntersects(b, leafletBounds) {
+      if (!b || !leafletBounds) return true;
+      return !(
+        b.maxLng < leafletBounds.getWest() ||
+        b.minLng > leafletBounds.getEast() ||
+        b.maxLat < leafletBounds.getSouth() ||
+        b.minLat > leafletBounds.getNorth()
+      );
+    }
+
+    function pointInRing(pt, ring) {
+      const x = pt[0], y = pt[1];
+      let inside = false;
+      for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+        const xi = ring[i][0], yi = ring[i][1];
+        const xj = ring[j][0], yj = ring[j][1];
+        const intersect = ((yi > y) !== (yj > y)) &&
+          (x < (xj - xi) * (y - yi) / ((yj - yi) || 1e-12) + xi);
+        if (intersect) inside = !inside;
+      }
+      return inside;
+    }
+
+    function pointInGeometry(pt, geometry) {
+      if (!geometry || !pt) return false;
+      if (geometry.type === 'Polygon') {
+        const rings = geometry.coordinates || [];
+        if (!rings.length) return false;
+        if (!pointInRing(pt, rings[0])) return false;
+        for (let i = 1; i < rings.length; i++) if (pointInRing(pt, rings[i])) return false;
+        return true;
+      }
+      if (geometry.type === 'MultiPolygon') {
+        return (geometry.coordinates || []).some(poly => pointInGeometry(pt, { type: 'Polygon', coordinates: poly }));
+      }
+      return false;
+    }
+
+    function prepareFeatures(collection, prefix) {
+      collection.features.forEach((f, i) => {
+        f._id = `${prefix}-${i}`;
+        f._n = i;
+        f._bbox = featureBounds(f);
+      });
+    }
+
+    function objectToFeatureCollection(json, level) {
+      if (!json || typeof json !== 'object') return emptyCollection();
+
+      if (json.type === 'FeatureCollection' && Array.isArray(json.features)) {
+        meta[level].format = 'GeoJSON FeatureCollection';
+        return json;
+      }
+
+      if (json.type === 'Feature') {
+        meta[level].format = 'GeoJSON single Feature';
+        return { type: 'FeatureCollection', features: [json] };
+      }
+
+      if (json.type === 'GeometryCollection' && Array.isArray(json.geometries)) {
+        meta[level].format = 'GeoJSON GeometryCollection';
+        return {
+          type: 'FeatureCollection',
+          features: json.geometries.map((g, i) => ({ type: 'Feature', properties: { _geometry_index: i + 1 }, geometry: g }))
+        };
+      }
+
+      if (json.type === 'Polygon' || json.type === 'MultiPolygon') {
+        meta[level].format = `GeoJSON ${json.type}`;
+        return { type: 'FeatureCollection', features: [{ type: 'Feature', properties: {}, geometry: json }] };
+      }
+
+      if (json.type === 'Topology' && window.topojson && json.objects) {
+        const names = Object.keys(json.objects);
+        let best = names[0];
+        let bestCount = -1;
+        for (const name of names) {
+          const obj = json.objects[name];
+          const c = obj.type === 'GeometryCollection' && Array.isArray(obj.geometries) ? obj.geometries.length : 1;
+          if (c > bestCount) { bestCount = c; best = name; }
+        }
+        const converted = topojson.feature(json, json.objects[best]);
+        meta[level].format = `TopoJSON converted from object "${best}"`;
+        if (converted.type === 'FeatureCollection') return converted;
+        if (converted.type === 'Feature') return { type: 'FeatureCollection', features: [converted] };
+      }
+
+      meta[level].format = `Unsupported JSON type: ${json.type || 'unknown'}`;
+      return emptyCollection();
+    }
+
+    async function loadPath(path, level, quiet = false, timeoutMs = 0) {
+      let timer = null;
+      try {
+        const ctrl = (timeoutMs && window.AbortController) ? new AbortController() : null;
+        if (ctrl) timer = setTimeout(() => ctrl.abort(), timeoutMs);
+        const res = await fetch(path, { cache: 'no-cache', signal: ctrl ? ctrl.signal : undefined });
+        if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
+        const json = await res.json();
+        const fc = objectToFeatureCollection(json, level);
+        if (!fc.features.length) throw new Error(`No features found. Format: ${meta[level].format || 'unknown'}`);
+        return fc;
+      } catch (err) {
+        if (!quiet) meta[level].error = `${path}: ${err.message}`;
+        return emptyCollection();
+      } finally {
+        if (timer) clearTimeout(timer);
+      }
+    }
+
+    async function loadFile(level) {
+      // Prefer the compact copy made by tools/optimize_data.js (about 3x smaller), fall back to the original file.
+      let fc = await loadPath(filesMin[level], level, true);
+      if (fc.features.length) meta[level].optimized = true;
+      else fc = await loadPath(files[level], level, false);
+      data[level] = fc;
+      prepareFeatures(data[level], level);
+    }
+
+    async function loadNamedDistrictFallback() {
+      for (const source of optionalNamedDistrictSources) {
+        const fc = await loadPath(source, 'districtNamed', true, 6000);
+        if (fc.features.length) {
+          prepareFeatures(fc, 'districtNamed');
+          const namedCount = fc.features.filter(f => districtNameDirect(f) || readableFallbackName(f, 'district')).length;
+          if (namedCount >= 70) {
+            data.districtNamed = fc;
+            meta.districtNamed.source = source;
+            return;
+          }
+        }
+      }
+    }
+
+    function ringAreaCentroid(ring) {
+      if (!Array.isArray(ring) || ring.length < 3) return null;
+      let twiceArea = 0, cx = 0, cy = 0;
+
+      for (let i = 0; i < ring.length - 1; i++) {
+        const [x1, y1] = ring[i];
+        const [x2, y2] = ring[i + 1];
+        const f = x1 * y2 - x2 * y1;
+        twiceArea += f;
+        cx += (x1 + x2) * f;
+        cy += (y1 + y2) * f;
+      }
+
+      if (Math.abs(twiceArea) < 1e-10) return null;
+      return [cx / (3 * twiceArea), cy / (3 * twiceArea), Math.abs(twiceArea) / 2];
+    }
+
+    function largestPolygon(feature) {
+      const g = feature && feature.geometry ? feature.geometry : null;
+      if (!g) return null;
+      if (g.type === 'Polygon') return g.coordinates;
+
+      if (g.type === 'MultiPolygon') {
+        let bestPoly = null;
+        let bestArea = -1;
+        for (const poly of (g.coordinates || [])) {
+          const c = ringAreaCentroid(poly[0] || []);
+          const area = c ? c[2] : 0;
+          if (area > bestArea) {
+            bestArea = area;
+            bestPoly = poly;
+          }
+        }
+        return bestPoly;
+      }
+
+      return null;
+    }
+
+    function bestPolygonCenter(feature) {
+      const poly = largestPolygon(feature);
+      if (!poly) return null;
+
+      try {
+        if (window.polylabel) {
+          // Precision follows the size of the area: tiny wards get a fine search, big provinces stay cheap.
+          const b = feature._bbox;
+          const span = b ? Math.min(b.maxLng - b.minLng, b.maxLat - b.minLat) : 0.08;
+          const precision = Math.min(0.08, Math.max(0.00005, span / 12));
+          const p = polylabel(poly, precision);
+          return [p[1], p[0]];
+        }
+      } catch (e) {}
+
+      const c = ringAreaCentroid(poly[0] || []);
+      if (c) return [c[1], c[0]];
+
+      return null;
+    }
+
+    function labelCenter(feature) {
+      // Cached on the feature: the same centre is needed again on every redraw and for the PDF.
+      if (feature._lc !== undefined) return feature._lc;
+      feature._lc = bestPolygonCenter(feature) || (feature._bbox
+        ? [(feature._bbox.minLat + feature._bbox.maxLat) / 2, (feature._bbox.minLng + feature._bbox.maxLng) / 2]
+        : null);
+      return feature._lc;
+    }
+
+    function labelPixelSize(feature) {
+      const b = feature._bbox;
+      if (!b) return { w: 50, h: 30, side: 30 };
+
+      const nw = map.project([b.maxLat, b.minLng], map.getZoom());
+      const se = map.project([b.minLat, b.maxLng], map.getZoom());
+      const w = Math.max(8, Math.abs(se.x - nw.x));
+      const h = Math.max(8, Math.abs(se.y - nw.y));
+      return { w, h, side: Math.min(w, h) };
+    }
+
+    function displayText(level, text) {
+      const clean = String(text || '').trim();
+      if (level === 'province') {
+        const n = normalize(clean);
+        if (n === 'sudurpashchim') return 'SUDUR<br>PASHCHIM';
+        return clean.toUpperCase();
+      }
+      return clean;
+    }
+
+    function labelFontSize(level, feature, text) {
+      return labelFontSizeFromBox(level, labelPixelSize(feature), text);
+    }
+
+    function labelFontSizeFromBox(level, box, text) {
+      const str = String(text || '');
+      const longest = Math.max(...str.split(/\s+/).map(s => s.length), 1);
+      const total = Math.max(str.length, 1);
+
+      let byWidth;
+      let byHeight;
+
+      if (level === 'province') {
+        byWidth = (box.w * 0.72) / (Math.min(total, Math.max(longest, 8)) * 0.56);
+        byHeight = box.h * 0.18;
+        return Math.max(12, Math.min(23, byWidth, byHeight, box.side / 5.6));
+      }
+
+      if (level === 'district') {
+        byWidth = (box.w * 0.82) / (Math.min(total, Math.max(longest, 6)) * 0.52);
+        byHeight = box.h * 0.20;
+        return Math.max(7, Math.min(17, byWidth, byHeight, box.side / 4.7));
+      }
+
+      if (level === 'municipality') {
+        byWidth = (box.w * 0.82) / (Math.min(total, Math.max(longest, 5)) * 0.50);
+        byHeight = box.h * 0.22;
+        return Math.max(6, Math.min(15, byWidth, byHeight, box.side / 4.5));
+      }
+
+      byWidth = (box.w * 0.74) / (String(text || '').length * 0.58);
+      byHeight = box.h * 0.76;
+      return Math.max(13, Math.min(38, byWidth, byHeight, box.side * 0.72));
+    }
+
+    function labelBoxSize(level, feature, text) {
+      return labelBoxSizeFromBox(level, labelPixelSize(feature));
+    }
+
+    function labelBoxSizeFromBox(level, box) {
+      if (level === 'province') return { w: Math.max(70, Math.min(box.w * 0.70, 210)), h: Math.max(30, Math.min(box.h * 0.34, 66)) };
+      if (level === 'district') return { w: Math.max(42, Math.min(box.w * 0.80, 160)), h: Math.max(18, Math.min(box.h * 0.34, 46)) };
+      if (level === 'municipality') return { w: Math.max(34, Math.min(box.w * 0.78, 135)), h: Math.max(16, Math.min(box.h * 0.36, 42)) };
+      return { w: Math.max(24, Math.min(box.w * 0.82, 76)), h: Math.max(24, Math.min(box.h * 0.82, 76)) };
+    }
+
+    function makeLabelIcon(level, feature, text) {
+      const size = labelFontSize(level, feature, text);
+      const box = labelBoxSize(level, feature, text);
+      const cls = {
+        province: 'province-map-label',
+        district: 'district-map-label',
+        municipality: 'municipality-map-label',
+        ward: 'ward-map-label'
+      }[level];
+
+      const safeRaw = displayText(level, text);
+      const safeText = String(safeRaw).replace(/&(?![a-z]+;|#\d+;)/gi, '&amp;').replace(/</g, match => safeRaw.includes('<br>') ? '<' : '&lt;');
+
+      return L.divIcon({
+        className: '',
+        html: `<div class="map-label ${cls}" style="font-size:${size}px;width:${box.w}px;height:${box.h}px;">${safeText}</div>`,
+        iconSize: [0, 0],
+        iconAnchor: [0, 0]
+      });
+    }
+
+    function addLabelsToGroup(group, level, features, labelOn) {
+      if (!labelOn) return;
+
+      features.forEach(feature => {
+        const text = labelFor(level, feature);
+        if (!text) return;
+
+        const center = labelCenter(feature);
+        if (!center) return;
+
+        L.marker(center, {
+          icon: makeLabelIcon(level, feature, text),
+          interactive: false,
+          keyboard: false
+        }).addTo(group);
+      });
+    }
+
+    function buildLookups() {
+      state.lookup.provinceColor.clear();
+      state.lookup.districtProvince.clear();
+      state.lookup.municipalityDistrict.clear();
+      state.lookup.municipalityProvince.clear();
+      state.lookup.derivedDistrictName.clear();
+
+      data.province.features.forEach((f, i) => {
+        const p = provinceName(f) || `Province ${i + 1}`;
+        state.lookup.provinceColor.set(normalize(p), knownProvinceColors[normalize(p)] || provincePalette[i % provincePalette.length]);
+      });
+
+      // Use any named district source for province lookup.
+      const districtSources = [data.districtNamed, data.district];
+      districtSources.forEach(fc => {
+        fc.features.forEach(f => {
+          const d = districtNameDirect(f) || readableFallbackName(f, 'district');
+          const p = parentProvince(f) || provinceName(f);
+          if (d && p) state.lookup.districtProvince.set(normalize(d), p);
+        });
+      });
+
+      data.municipality.features.forEach(f => {
+        const m = municipalityName(f) || parentMunicipality(f);
+        const d = parentDistrict(f) || districtNameDirect(f);
+        const p = parentProvince(f) || provinceName(f) || state.lookup.districtProvince.get(normalize(d)) || '';
+        if (m && d) state.lookup.municipalityDistrict.set(normalize(m), d);
+        if (m && p) state.lookup.municipalityProvince.set(`${normalize(d)}|${normalize(m)}`, p);
+      });
+
+      deriveDistrictNames();
+    }
+
+    function deriveDistrictNames() {
+      // First, if we have a named district layer from online/local source, match by point-inside.
+      if (data.districtNamed.features.length) {
+        const namedPoints = data.districtNamed.features
+          .map(f => {
+            const name = districtNameDirect(f) || readableFallbackName(f, 'district');
+            const center = labelCenter(f);
+            return name && center ? { name, point: [center[1], center[0]], feature: f } : null;
+          })
+          .filter(Boolean);
+
+        data.district.features.forEach(dFeature => {
+          if (districtNameDirect(dFeature)) return;
+          const found = namedPoints.find(item => pointInGeometry(item.point, dFeature.geometry));
+          if (found) {
+            dFeature._derivedDistrictName = found.name;
+            state.lookup.derivedDistrictName.set(dFeature._id, found.name);
+          }
+        });
+      }
+
+      // Second, use municipality parent district names by spatial membership.
+      const muniPoints = data.municipality.features
+        .map(m => {
+          const d = parentDistrict(m) || districtNameDirect(m);
+          const p = parentProvince(m) || provinceName(m);
+          const center = labelCenter(m);
+          return d && center ? { district: d, province: p, point: [center[1], center[0]] } : null;
+        })
+        .filter(Boolean);
+
+      data.district.features.forEach(dFeature => {
+        if (districtName(dFeature)) return;
+
+        const counts = new Map();
+        const provinces = new Map();
+
+        for (const item of muniPoints) {
+          if (pointInGeometry(item.point, dFeature.geometry)) {
+            const key = normalize(item.district);
+            counts.set(key, (counts.get(key) || 0) + 1);
+            if (item.province) provinces.set(key, item.province);
+          }
+        }
+
+        let bestKey = '';
+        let bestCount = 0;
+        for (const [key, count] of counts) {
+          if (count > bestCount) {
+            bestCount = count;
+            bestKey = key;
+          }
+        }
+
+        if (bestKey) {
+          const original = muniPoints.find(item => normalize(item.district) === bestKey).district;
+          dFeature._derivedDistrictName = original;
+          state.lookup.derivedDistrictName.set(dFeature._id, original);
+          const prov = provinces.get(bestKey);
+          if (prov) state.lookup.districtProvince.set(bestKey, prov);
+        }
+      });
+    }
+
+    function count(level) {
+      return data[level].features.length;
+    }
+
+    function statusHtml(extra = '') {
+      const line = [
+        `provinces: ${count('province') ? `<span class="ok">${count('province')}</span>` : `<span class="bad">0</span>`}`,
+        `districts: ${count('district') ? `<span class="ok">${count('district')}</span>` : `<span class="bad">0</span>`}`,
+        `municipalities: ${count('municipality') ? `<span class="ok">${count('municipality')}</span>` : `<span class="bad">0</span>`}`,
+        `wards: ${state.wardsReady ? `<span class="ok">${count('ward')}</span>` : (state.wardsFailed ? `<span class="bad">0</span>` : `<span class="muted">loads on demand</span>`)}`
+      ].join(' | ');
+
+      return extra ? `${line}<br>${extra}` : line;
+    }
+
+    function visibleFeatures(level) {
+      // Based on v27. This fixes the blank-gap problem in ward mode.
+      // The full ward file is loaded in memory, but this controls what is DRAWN.
+      // Ward mode now uses a wider viewport buffer so adjacent wards do not disappear
+      // while locked ward mode is zoomed out or panned.
+      let features = level === 'district' && data.districtNamed.features.length
+        ? data.districtNamed.features
+        : data[level].features;
+
+      if ((level === 'municipality' || level === 'ward') && document.getElementById('viewportOnlyToggle').checked) {
+        const z = map.getZoom();
+
+        let padAmount;
+        if (level === 'ward') {
+          if (z >= 15) padAmount = 1.2;
+          else if (z >= 14) padAmount = 1.8;
+          else if (z >= 13) padAmount = 2.6;
+          else if (z >= 12) padAmount = 3.4;
+          else padAmount = 4.2;
+        } else {
+          padAmount = z >= 12 ? 1.1 : 1.8;
+        }
+
+        const b = map.getBounds().pad(padAmount);
+        features = features.filter(f => boundsIntersects(f._bbox, b));
+
+        // If filtering still returns too few wards at the current zoom, it creates visible holes.
+        // In that case, draw all wards instead of showing an incomplete/patchy map.
+        if (level === 'ward' && z <= 12 && features.length < 1200) {
+          features = data.ward.features;
+        }
+      }
+
+      return features;
+    }
+
+    function safeFallback(level, features) {
+      // Keep ward mode visible more reliably. This is intentionally higher than the earlier
+      // performance version so locked ward mode does not keep losing ward coverage.
+      if (level === 'ward' && features.length > 6800) {
+        return {
+          level: 'municipality',
+          message: `<span class="bad">Ward mode had ${features.length} wards in view, so it switched back before becoming too heavy. Zoom closer or keep Screen-only loading on.</span>`
+        };
+      }
+
+      if (level === 'municipality' && features.length > 1300) {
+        return {
+          level: 'district',
+          message: `<span class="bad">Municipality mode had ${features.length} areas in view, so it switched back before becoming too heavy. Zoom closer first.</span>`
+        };
+      }
+
+      return { level, message: '' };
+    }
+
+    function roundedCoord(value) {
+      // 5 decimals is around 1 metre precision in Nepal, enough for shared ward borders
+      // while still tolerating tiny coordinate differences.
+      return Number(value).toFixed(5);
+    }
+
+    function segmentKey(a, b) {
+      const p1 = `${roundedCoord(a[0])},${roundedCoord(a[1])}`;
+      const p2 = `${roundedCoord(b[0])},${roundedCoord(b[1])}`;
+      return p1 < p2 ? `${p1}|${p2}` : `${p2}|${p1}`;
+    }
+
+    function eachOuterRing(feature, callback) {
+      const g = feature && feature.geometry ? feature.geometry : null;
+      if (!g) return;
+
+      if (g.type === 'Polygon') {
+        if (g.coordinates && g.coordinates[0]) callback(g.coordinates[0]);
+        return;
+      }
+
+      if (g.type === 'MultiPolygon') {
+        (g.coordinates || []).forEach(poly => {
+          if (poly && poly[0]) callback(poly[0]);
+        });
+      }
+    }
+
+    function sharedWardEdgeOverlayStyle() {
+      return {
+        color: '#0f172a',
+        weight: 3.7,
+        opacity: 0.92,
+        fillOpacity: 0,
+        lineCap: 'round',
+        lineJoin: 'round',
+        interactive: false
+      };
+    }
+
+    function buildAllSharedWardEdges(wardFeatures) {
+      const segments = new Map();
+
+      wardFeatures.forEach(feature => {
+        eachOuterRing(feature, ring => {
+          for (let i = 0; i < ring.length - 1; i++) {
+            const a = ring[i];
+            const b = ring[i + 1];
+
+            if (!a || !b || a.length < 2 || b.length < 2) continue;
+
+            const key = segmentKey(a, b);
+
+            if (!segments.has(key)) {
+              segments.set(key, {
+                coords: [[a[0], a[1]], [b[0], b[1]]],
+                count: 0
+              });
+            }
+
+            segments.get(key).count += 1;
+          }
+        });
+      });
+
+      const lineFeatures = [];
+
+      for (const item of segments.values()) {
+        // Count >= 2 means this edge is shared by two touching ward polygons.
+        // It does not include outer boundary edges.
+        if (item.count >= 2) {
+          lineFeatures.push({
+            type: 'Feature',
+            properties: {},
+            geometry: {
+              type: 'LineString',
+              coordinates: item.coords
+            }
+          });
+        }
+      }
+
+      return {
+        type: 'FeatureCollection',
+        features: lineFeatures
+      };
+    }
+
+    function higherBorderOverlayStyle(level) {
+      return {
+        color: level === 'ward' ? '#ea580c' : '#1d4ed8',
+        weight: level === 'ward' ? 4.4 : 3.8,
+        opacity: 0.98,
+        fillOpacity: 0,
+        lineCap: 'round',
+        lineJoin: 'round',
+        interactive: false
+      };
+    }
+
+    function municipalityEdgeOverlayStyle() {
+      return {
+        color: '#ea580c',
+        weight: 5.0,
+        opacity: 1,
+        fillOpacity: 0,
+        lineCap: 'round',
+        lineJoin: 'round',
+        interactive: false
+      };
+    }
+
+    function rawWardName(feature) {
+      return readProp(feature, [
+        'name:en', 'name_en', 'name', 'Name', 'NAME',
+        'shapeName', 'ShapeName', 'NAME_4'
+      ]);
+    }
+
+    function parseMunicipalityFromWardName(feature) {
+      const raw = rawWardName(feature);
+      if (!raw) return '';
+
+      let text = String(raw).trim();
+
+      // Common OSM style examples:
+      // "Nashong-07 - Ward 7", "Kathmandu-05", "Pokhara Ward 12"
+      text = text
+        .replace(/\s*[-–—]\s*ward\s*(no\.?)?\s*\d+.*$/i, '')
+        .replace(/\s+ward\s*(no\.?)?\s*\d+.*$/i, '')
+        .replace(/\s*[-–—]\s*\d+\s*$/i, '')
+        .replace(/\s*\(?\s*ward\s*\d+\s*\)?\s*$/i, '')
+        .trim();
+
+      // If parsing did not remove anything useful, do not trust it as municipality.
+      // This prevents each ward's own name from becoming a fake municipality.
+      if (!text || normalize(text) === normalize(raw)) return '';
+
+      return text;
+    }
+
+    function pointForFeature(feature) {
+      const c = labelCenter(feature);
+      return c ? [c[1], c[0]] : null; // [lng, lat]
+    }
+
+    function municipalityFromSpatialMatch(feature) {
+      const p = pointForFeature(feature);
+      if (!p || !data.municipality || !data.municipality.features) return '';
+
+      const found = data.municipality.features.find(m => pointInGeometry(p, m.geometry));
+      return found ? (municipalityName(found) || parentMunicipality(found)) : '';
+    }
+
+    function strictWardMunicipality(feature) {
+      // Only use true parent local-level fields first.
+      // Do not use municipalityName(feature), because for ward features it may read the ward's own "name".
+      const direct = parentMunicipality(feature);
+      if (direct && !/^ward\b/i.test(direct)) return direct;
+
+      const parsed = parseMunicipalityFromWardName(feature);
+      if (parsed) return parsed;
+
+      const spatial = municipalityFromSpatialMatch(feature);
+      if (spatial) return spatial;
+
+      return '';
+    }
+
+    function buildDifferentMunicipalityEdges(wardFeatures) {
+      const segments = new Map();
+
+      wardFeatures.forEach(feature => {
+        const muniRaw = strictWardMunicipality(feature);
+
+        // If we cannot identify the true municipality, skip it.
+        // This prevents false orange borders everywhere.
+        if (!muniRaw) return;
+
+        const muni = normalize(muniRaw);
+        if (!muni) return;
+
+        eachOuterRing(feature, ring => {
+          for (let i = 0; i < ring.length - 1; i++) {
+            const a = ring[i];
+            const b = ring[i + 1];
+
+            if (!a || !b || a.length < 2 || b.length < 2) continue;
+
+            const key = segmentKey(a, b);
+
+            if (!segments.has(key)) {
+              segments.set(key, {
+                coords: [[a[0], a[1]], [b[0], b[1]]],
+                municipalities: new Set(),
+                count: 0
+              });
+            }
+
+            const item = segments.get(key);
+            item.municipalities.add(muni);
+            item.count += 1;
+          }
+        });
+      });
+
+      const lineFeatures = [];
+
+      for (const item of segments.values()) {
+        // Draw only true shared edges where at least two ward polygons touch
+        // AND those touching wards belong to different municipalities.
+        if (item.count >= 2 && item.municipalities.size >= 2) {
+          lineFeatures.push({
+            type: 'Feature',
+            properties: {},
+            geometry: {
+              type: 'LineString',
+              coordinates: item.coords
+            }
+          });
+        }
+      }
+
+      return {
+        type: 'FeatureCollection',
+        features: lineFeatures
+      };
+    }
+
+    function switchLevel(requestedLevel, opts = {}) {
+      const lockToggle = document.getElementById('lockToggle');
+      if (lockToggle && lockToggle.checked) {
+        state.lockedLevel = requestedLevel;
+        document.getElementById('lockStatus').textContent = `locked: ${requestedLevel}`;
+      }
+
+      let level = requestedLevel;
+
+      // Ward data is loaded on demand (first time only).
+      if (level === 'ward' && !state.wardsReady) {
+        if (state.wardsFailed) {
+          level = 'municipality';
+        } else {
+          if (!state.wardWaiting) {
+            state.wardWaiting = true;
+            document.getElementById('status').innerHTML = statusHtml('Loading ward boundaries (first use only)...');
+            ensureWards().then(ok => {
+              state.wardWaiting = false;
+              if (!ok) showToast('Ward data could not be loaded, showing municipalities instead.', 5000);
+              switchLevel(ok ? requestedLevel : 'municipality');
+            });
+          }
+          return;
+        }
+      }
+
+      let features = visibleFeatures(level);
+      const safe = safeFallback(level, features);
+      if (safe.level !== level) {
+        level = safe.level;
+        features = visibleFeatures(level);
+      }
+
+      if (level !== requestedLevel && state.lockedLevel) {
+        state.lockedLevel = '';
+        document.getElementById('lockToggle').checked = false;
+        document.getElementById('lockStatus').textContent = 'auto zoom mode';
+        updateMiniLockButton();
+      }
+
+      const labelOn = document.getElementById('labelsToggle').checked;
+      const sig = featureSignature(level, features, labelOn);
+      if (opts.skipIfSame && state.currentLayer && state.currentLevel === level && state.layerSig === sig) return;
+
+      hideHoverTip();
+      if (state.currentLayer) {
+        map.removeLayer(state.currentLayer);
+        state.currentLayer = null;
+        state.currentGeo = null;
+        state.selectedLayer = null;
+      }
+
+      state.currentLevel = level;
+      state.layerSig = sig;
+      document.getElementById('visibleLevel').textContent = level;
+      markActiveLevel(level);
+
+      if (!features.length) {
+        state.currentLayer = L.layerGroup().addTo(map);
+        document.getElementById('status').innerHTML = statusHtml(`<span class="bad">No ${level} features to show.</span> ${safe.message}`);
+        return;
+      }
+
+      const layerData = { type: 'FeatureCollection', features };
+      const group = L.layerGroup().addTo(map);
+
+      state.currentGeo = L.geoJSON(layerData, {
+        renderer: fastCanvasRenderer,
+        style: f => styleFor(level, f),
+        onEachFeature: (feature, layer) => {
+          // One shared hover tooltip instead of thousands of bound tooltips (much lighter in ward mode).
+          layer.on('mouseover', e => {
+            showHoverTip(level, feature, e.latlng);
+
+            // Ward hover should not change colour or border.
+            if (level === 'ward') return;
+
+            const directHoverStyle = {
+              province: { color: '#111827', weight: 8.0, opacity: 1 },
+              district: { color: '#001f5c', weight: 7.2, opacity: 1 },
+              municipality: { color: '#7c2d12', weight: 6.0, opacity: 1 }
+            }[level];
+
+            if (directHoverStyle) e.target.setStyle(directHoverStyle);
+            if (e.target.bringToFront) e.target.bringToFront();
+          });
+
+          layer.on('mousemove', e => moveHoverTip(e.latlng));
+
+          layer.on('mouseout', e => {
+            hideHoverTip();
+            if (level === 'ward') return;
+            e.target.setStyle(styleFor(level, feature));
+          });
+
+          layer.on('click', e => {
+            setMapDraggingCursor(false);
+            L.DomEvent.stopPropagation(e);
+            state.selectedLayer = layer;
+            state.selected = {
+              level,
+              key: keyFor(level, feature),
+              label: labelFor(level, feature),
+              properties: feature.properties || {}
+            };
+            state.selectedBounds = layer.getBounds ? layer.getBounds() : null;
+
+            document.getElementById('selectedLevel').textContent = level;
+            document.getElementById('selectedName').textContent = state.selected.label || level;
+            updateQuickFillActive();
+
+            if (state.paintOnClick) {
+              paintSelectedFeature();
+            }
+          });
+        }
+      }).addTo(group);
+
+      if (level === 'ward' && state.showHigherBorders) {
+        // Municipality boundary lines derived from the ward polygons themselves, so they align exactly.
+        const alignedHigherEdges = buildDifferentMunicipalityEdges(features);
+
+        if (alignedHigherEdges.features.length) {
+          L.geoJSON(alignedHigherEdges, {
+            renderer: fastCanvasRenderer,
+            style: municipalityEdgeOverlayStyle,
+            interactive: false
+          }).addTo(group);
+        }
+      }
+
+      addLabelsToGroup(group, level, features, labelOn);
+      state.currentLayer = group;
+
+      const sourceText = level === 'district' && data.districtNamed.features.length
+        ? 'using named district source'
+        : (level === 'district' ? 'using local district file with derived labels where possible' : '');
+
+      const viewText = (level === 'municipality' || level === 'ward') && document.getElementById('viewportOnlyToggle').checked
+        ? `showing ${features.length} ${level} features in current screen`
+        : `showing all ${features.length} ${level} features`;
+
+      const labelText = labelOn ? 'labels on' : 'labels off';
+      const wardOverlayText = (level === 'ward' && state.showHigherBorders) ? ' higher borders on.' : '';
+
+      document.getElementById('status').innerHTML = statusHtml(`${safe.message ? safe.message + '<br>' : ''}<b>${level} level:</b> ${viewText}; ${labelText}.${wardOverlayText} ${sourceText}`);
+    }
+
+    function redraw() {
+      switchLevel(state.lockedLevel || levelByZoom());
+    }
+
+    function levelByZoom() {
+      const z = map.getZoom();
+      if (z < 7.6) return 'province';
+      if (z < 9.8) return 'district';
+      if (z < 12.4) return 'municipality';
+      return 'ward';
+    }
+
+    function shouldAutoUnlockLockedLevel(level) {
+      const z = map.getZoom();
+
+      // Locked ward mode is useful when inspecting wards, but if the user zooms too far out,
+      // it should release back to automatic zoom levels so the map can switch normally again.
+      if (level === 'ward' && z < 10.9) return true;
+
+      return false;
+    }
+
+    function forceAutoZoomMode() {
+      state.lockedLevel = '';
+
+      const lockToggle = document.getElementById('lockToggle');
+      if (lockToggle) lockToggle.checked = false;
+
+      const lockStatus = document.getElementById('lockStatus');
+      if (lockStatus) lockStatus.textContent = 'auto zoom mode';
+
+      updateMiniLockButton();
+    }
+
+    function scheduleRedrawByZoom() {
+      clearTimeout(state.timer);
+      state.timer = setTimeout(() => {
+        let target = state.lockedLevel;
+
+        if (target && shouldAutoUnlockLockedLevel(target)) {
+          forceAutoZoomMode();
+          target = '';
+        }
+
+        switchLevel(target || levelByZoom(), { skipIfSame: true });
+      }, 280);
+    }
+
+    map.on('zoomend moveend', scheduleRedrawByZoom);
+
+    function setMapDraggingCursor(active) {
+      const el = document.getElementById('map');
+      if (el) el.classList.toggle('dragging-map', !!active);
+    }
+
+    map.on('dragstart', () => setMapDraggingCursor(true));
+    map.on('dragend', () => setMapDraggingCursor(false));
+    map.on('mousedown', () => setMapDraggingCursor(true));
+    map.on('mouseup mouseout', () => setMapDraggingCursor(false));
+
+
+
+    function updateMiniLockButton() {
+      const btn = document.getElementById('miniLockBtn');
+      if (!btn) return;
+
+      if (state.lockedLevel) {
+        btn.textContent = `🔒 ${state.lockedLevel}`;
+        btn.classList.add('locked');
+        btn.title = `Locked to ${state.lockedLevel}. Click to unlock.`;
+      } else {
+        btn.textContent = '🔓 Auto';
+        btn.classList.remove('locked');
+        btn.title = 'Auto zoom mode. Click to lock current level.';
+      }
+    }
+
+    function toggleMiniLock() {
+      if (state.lockedLevel) unlockLevel();
+      else lockCurrentLevel();
+    }
+
+    function lockCurrentLevel() {
+      state.lockedLevel = state.currentLevel || levelByZoom();
+      document.getElementById('lockToggle').checked = true;
+      document.getElementById('lockStatus').textContent = `locked: ${state.lockedLevel}`;
+      updateMiniLockButton();
+      switchLevel(state.lockedLevel);
+    }
+
+    function unlockLevel() {
+      state.lockedLevel = '';
+      document.getElementById('lockToggle').checked = false;
+      document.getElementById('lockStatus').textContent = 'auto zoom mode';
+      updateMiniLockButton();
+      switchLevel(levelByZoom());
+    }
+
+    function toggleLock() {
+      if (document.getElementById('lockToggle').checked) lockCurrentLevel();
+      else unlockLevel();
+    }
+
+    function loadRecentColors() {
+      try {
+        const saved = JSON.parse(localStorage.getItem('nepalMapRecentFillColorsV1') || '[]');
+        return Array.isArray(saved) ? saved.slice(0, 10) : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveRecentColors() {
+      localStorage.setItem('nepalMapRecentFillColorsV1', JSON.stringify(state.recentColors.slice(0, 10)));
+    }
+
+    function resetRecentColors() {
+      state.recentColors = [];
+      saveRecentColors();
+      renderRecentFillButtons();
+      updateQuickFillActive();
+    }
+
+    function rememberRecentColor(hex) {
+      const value = String(hex || '').toLowerCase();
+      if (!value) return;
+
+      state.recentColors = [value, ...state.recentColors.filter(c => String(c).toLowerCase() !== value)].slice(0, 10);
+      saveRecentColors();
+      renderRecentFillButtons();
+    }
+
+    function clampRgb(value) {
+      const n = Number(value);
+      if (!Number.isFinite(n)) return 0;
+      return Math.max(0, Math.min(255, Math.round(n)));
+    }
+
+    function componentToHex(value) {
+      return clampRgb(value).toString(16).padStart(2, '0');
+    }
+
+    function rgbToHex(r, g, b) {
+      return `#${componentToHex(r)}${componentToHex(g)}${componentToHex(b)}`;
+    }
+
+    function hexToRgb(hex) {
+      const clean = String(hex || '').replace('#', '').trim();
+      if (!/^[0-9a-fA-F]{6}$/.test(clean)) return { r: 255, g: 204, b: 0 };
+      return {
+        r: parseInt(clean.slice(0, 2), 16),
+        g: parseInt(clean.slice(2, 4), 16),
+        b: parseInt(clean.slice(4, 6), 16)
+      };
+    }
+
+    function syncColourControls(hex) {
+      const value = String(hex || '#ffcc00').toLowerCase();
+
+      const mainInput = document.getElementById('chosenColor');
+      const floatingInput = document.getElementById('floatingChosenColor');
+      if (mainInput) mainInput.value = value;
+      if (floatingInput) floatingInput.value = value;
+
+      const rgb = hexToRgb(value);
+      const r = document.getElementById('rgbR');
+      const g = document.getElementById('rgbG');
+      const b = document.getElementById('rgbB');
+      if (r) r.value = rgb.r;
+      if (g) g.value = rgb.g;
+      if (b) b.value = rgb.b;
+    }
+
+    function setFillColorFromRgb() {
+      const r = document.getElementById('rgbR');
+      const g = document.getElementById('rgbG');
+      const b = document.getElementById('rgbB');
+
+      setFillColor(rgbToHex(r ? r.value : 0, g ? g.value : 0, b ? b.value : 0));
+    }
+
+    function getFillColor() {
+      const input = document.getElementById('chosenColor');
+      const floatingInput = document.getElementById('floatingChosenColor');
+      return input ? input.value : (floatingInput ? floatingInput.value : '#ffcc00');
+    }
+
+    function setFillColor(hex) {
+      if (!hex) return;
+
+      // Selecting a colour only changes the active brush.
+      // It is added to Recent only after it is actually applied to a map area.
+      syncColourControls(hex);
+      enableFillMode();
+      updateQuickFillActive();
+    }
+
+    function enableFillMode() {
+      state.paintOnClick = true;
+      updatePaintModeUI();
+    }
+
+    function disableFillMode() {
+      state.paintOnClick = false;
+      setMapDraggingCursor(false);
+      updatePaintModeUI();
+    }
+
+    function updateQuickFillActive() {
+      const current = String(getFillColor()).toLowerCase();
+
+      document.querySelectorAll('.quick-fill-button, .recent-fill-button').forEach(btn => {
+        const hex = String(btn.dataset.hex || '').toLowerCase();
+        btn.classList.toggle('active', hex === current);
+      });
+    }
+
+    function renderQuickFillButtons() {
+      const main = document.getElementById('quickFillButtons');
+      const floating = document.getElementById('floatingQuickFillButtons');
+
+      [main, floating].forEach(holder => {
+        if (!holder) return;
+
+        holder.innerHTML = '';
+
+        quickFillColors.forEach(col => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'quick-fill-button';
+          btn.dataset.hex = col.hex;
+          btn.title = `${col.name} ${col.hex}`;
+          btn.innerHTML = `<span class="quick-fill-swatch" style="background:${col.hex}"></span><span class="quick-fill-name">${col.name}</span>`;
+          btn.onclick = () => setFillColor(col.hex);
+          holder.appendChild(btn);
+        });
+      });
+
+      updateQuickFillActive();
+    }
+
+    function renderRecentFillButtons() {
+      const main = document.getElementById('recentFillButtons');
+      const floating = document.getElementById('floatingRecentFillButtons');
+
+      [main, floating].forEach(holder => {
+        if (!holder) return;
+
+        holder.innerHTML = '';
+
+        state.recentColors.forEach(hex => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'recent-fill-button';
+          btn.dataset.hex = hex;
+          btn.title = hex;
+          btn.style.background = hex;
+          btn.onclick = () => setFillColor(hex);
+          holder.appendChild(btn);
+        });
+      });
+
+      updateQuickFillActive();
+    }
+
+    function cloneColors() {
+      return JSON.parse(JSON.stringify(state.colors || { province: {}, district: {}, municipality: {}, ward: {} }));
+    }
+
+    function normalizeColorState(colors) {
+      return {
+        province: colors && colors.province ? colors.province : {},
+        district: colors && colors.district ? colors.district : {},
+        municipality: colors && colors.municipality ? colors.municipality : {},
+        ward: colors && colors.ward ? colors.ward : {}
+      };
+    }
+
+    function colorStateKey(colors) {
+      return JSON.stringify(normalizeColorState(colors));
+    }
+
+    function pushUndoSnapshot() {
+      const current = cloneColors();
+      const currentKey = colorStateKey(current);
+      const last = state.undoStack[state.undoStack.length - 1];
+
+      if (!last || colorStateKey(last) !== currentKey) {
+        state.undoStack.push(current);
+        if (state.undoStack.length > 80) state.undoStack.shift();
+      }
+
+      state.redoStack = [];
+      updateUndoRedoButtons();
+    }
+
+    function updateUndoRedoButtons() {
+      const undoDisabled = !state.undoStack.length;
+      const redoDisabled = !state.redoStack.length;
+
+      ['undoBtnMain', 'undoBtnFloat'].forEach(id => {
+        const btn = document.getElementById(id);
+        if (btn) btn.disabled = undoDisabled;
+      });
+
+      ['redoBtnMain', 'redoBtnFloat'].forEach(id => {
+        const btn = document.getElementById(id);
+        if (btn) btn.disabled = redoDisabled;
+      });
+    }
+
+    function restoreColorState(snapshot) {
+      state.colors = normalizeColorState(snapshot || {});
+      saveColors();
+      updateUndoRedoButtons();
+      restyleAfterColorChange(false);
+    }
+
+    function undoColorChange() {
+      if (!state.undoStack.length) return;
+
+      const current = cloneColors();
+      const previous = state.undoStack.pop();
+      state.redoStack.push(current);
+      if (state.redoStack.length > 80) state.redoStack.shift();
+
+      restoreColorState(previous);
+    }
+
+    function redoColorChange() {
+      if (!state.redoStack.length) return;
+
+      const current = cloneColors();
+      const next = state.redoStack.pop();
+      state.undoStack.push(current);
+      if (state.undoStack.length > 80) state.undoStack.shift();
+
+      restoreColorState(next);
+    }
+
+    function paintSelectedFeature() {
+      if (!state.selected) return false;
+
+      const level = state.selected.level;
+      const key = state.selected.key;
+      const color = getFillColor();
+
+      if (!state.colors[level]) state.colors[level] = {};
+      if (state.colors[level][key] === color) return false;
+
+      pushUndoSnapshot();
+      state.colors[level][key] = color;
+      saveColors();
+      rememberRecentColor(color);
+      updateQuickFillActive();
+      restyleAfterColorChange(true);
+      return true;
+    }
+
+    function syncHigherBorderControls() {
+      const panelToggle = document.getElementById('higherBordersToggle');
+      const floatingToggle = document.getElementById('floatingHigherBordersToggle');
+
+      if (panelToggle) panelToggle.checked = !!state.showHigherBorders;
+      if (floatingToggle) floatingToggle.checked = !!state.showHigherBorders;
+    }
+
+    function toggleHigherBorders(value) {
+      state.showHigherBorders = !!value;
+      syncHigherBorderControls();
+      updateUndoRedoButtons();
+
+      if (state.lockedLevel && shouldAutoUnlockLockedLevel(state.lockedLevel)) {
+        forceAutoZoomMode();
+      }
+
+      redraw();
+    }
+
+    function updatePaintModeUI() {
+      const text = document.getElementById('paintModeText');
+      const mapEl = document.getElementById('map');
+
+      if (text) {
+        text.textContent = state.paintOnClick ? 'Fill mode: ON' : 'Fill mode: OFF';
+        text.classList.toggle('on', !!state.paintOnClick);
+      }
+
+      if (mapEl) {
+        mapEl.classList.toggle('paint-active', !!state.paintOnClick);
+      }
+    }
+
+    function applyColor() {
+      if (!state.selected) {
+        alert('Click one visible area first.');
+        return;
+      }
+
+      paintSelectedFeature();
+    }
+
+    function clearSelectedColor() {
+      if (!state.selected) {
+        alert('Click one visible area first.');
+        return;
+      }
+
+      const level = state.selected.level;
+      const key = state.selected.key;
+
+      if (state.colors[level] && Object.prototype.hasOwnProperty.call(state.colors[level], key)) {
+        pushUndoSnapshot();
+        delete state.colors[level][key];
+        saveColors();
+        restyleAfterColorChange(true);
+      }
+    }
+
+    function exportColors() {
+      const output = document.getElementById('output');
+      if (output) output.value = JSON.stringify(state.colors, null, 2);
+    }
+
+    function saveChanges() {
+      saveColors();
+      alert('Saved.');
+    }
+
+    function downloadColorBackup() {
+      const blob = new Blob([JSON.stringify(state.colors, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'nepal_map_colour_backup.json';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function loadColorBackup(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const loaded = JSON.parse(reader.result);
+          pushUndoSnapshot();
+          state.colors = {
+            province: loaded.province || {},
+            district: loaded.district || {},
+            municipality: loaded.municipality || {},
+            ward: loaded.ward || {}
+          };
+          saveColors();
+          updateUndoRedoButtons();
+          restyleAfterColorChange(false);
+          alert('Loaded.');
+        } catch (err) {
+          alert('Could not load backup JSON.');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    // Kept for compatibility with any older button/hotkey, but now it clears only the selected area.
+    function clearColors() {
+      clearSelectedColor();
+    }
+
+    function zoomToSelected() {
+      if (state.selectedBounds && state.selectedBounds.isValid()) {
+        map.fitBounds(state.selectedBounds, { padding: [28,28] });
+      }
+    }
+
+    function showSelectedInfo() {
+      if (!state.selected) {
+        document.getElementById('output').value = 'No area selected yet.';
+        return;
+      }
+      document.getElementById('output').value = JSON.stringify(state.selected, null, 2);
+    }
+
+    function showSampleProperties() {
+      const lines = ['Sample property keys and detected labels:'];
+      for (const level of ['province','district','municipality','ward']) {
+        const f = (level === 'district' && data.districtNamed.features.length ? data.districtNamed : data[level]).features[0];
+        if (!f) {
+          lines.push(`${level}: no features`);
+        } else {
+          lines.push(`${level}: ${Object.keys(f.properties || {}).join(', ')}`);
+          lines.push(`  detected label: ${labelFor(level, f) || '(blank)'}`);
+          lines.push(`  first properties: ${JSON.stringify(f.properties || {}).slice(0, 350)}`);
+        }
+      }
+      lines.push(`named district source: ${meta.districtNamed.source || 'not loaded'}`);
+      document.getElementById('output').value = lines.join('\n');
+    }
+
+    function nudgeMap(direction) {
+      const amount = 260;
+      const moves = {
+        left: [amount, 0],
+        right: [-amount, 0],
+        up: [0, amount],
+        down: [0, -amount]
+      };
+      map.panBy(moves[direction] || [0, 0], { animate: true, duration: 0.25 });
+    }
+
+    function mapHasManualColours() {
+      return ['province', 'district', 'municipality', 'ward'].some(level => {
+        return state.colors[level] && Object.keys(state.colors[level]).length > 0;
+      });
+    }
+
+    function resetNepal() {
+      // Reset map = clear all manually filled map colours.
+      // The current view/zoom is left alone.
+      if (!mapHasManualColours()) return;
+
+      if (!confirm('Clear all filled colours from the map?')) return;
+
+      pushUndoSnapshot();
+      state.colors = { province: {}, district: {}, municipality: {}, ward: {} };
+      saveColors();
+
+      state.selected = null;
+      state.selectedLayer = null;
+      state.selectedBounds = null;
+      document.getElementById('selectedName').textContent = 'none';
+      document.getElementById('selectedLevel').textContent = 'none';
+
+      updateUndoRedoButtons();
+      restyleAfterColorChange(false);
+    }
+
+    function togglePanel() {
+      const panel = document.getElementById('controlPanel');
+      const btn = document.getElementById('panelToggleBtn');
+      panel.classList.toggle('collapsed');
+      btn.textContent = panel.classList.contains('collapsed') ? 'Show panel' : 'Hide panel';
+      updateMiniLockButton();
+    }
+
+    function showFileReport() {
+      const out = document.getElementById('output');
+      if (out) out.value = '';
+    }
+
+    async function start() {
+      // Province / district / municipality files and the named-district lookup load in parallel.
+      // Ward boundaries (the big file) are fetched later, only when ward level is first needed.
+      await Promise.all([
+        loadFile('province'),
+        loadFile('district'),
+        loadFile('municipality'),
+        loadNamedDistrictFallback()
+      ]);
+
+      buildLookups();
+      buildSearchIndex();
+
+      if (count('province')) {
+        const boundsLayer = L.geoJSON(data.province);
+        state.nepalBounds = boundsLayer.getBounds();
+
+        if (state.nepalBounds && state.nepalBounds.isValid()) {
+          map.fitBounds(state.nepalBounds, { paddingTopLeft: [18,18], paddingBottomRight: [480,18] });
+          map.setMaxBounds(state.nepalBounds.pad(1.05));
+        }
+      }
+
+      const namedMsg = data.districtNamed.features.length
+        ? `Named district fallback loaded from ${meta.districtNamed.source}.`
+        : 'No named district fallback loaded; district names will be derived from municipality data where possible.';
+
+      document.getElementById('status').innerHTML = statusHtml(`Loaded. ${namedMsg}`);
+
+      renderQuickFillButtons();
+      updatePaintModeUI();
+      updateMiniLockButton();
+      setTimeout(() => switchLevel('province'), 160);
+    }
+
+    async function fetchJsonWithProgress(path, onProgress) {
+      const res = await fetch(path, { cache: 'no-cache' });
+      if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
+      if (!res.body || !res.body.getReader) return res.json();
+      const total = Number(res.headers.get('content-length')) || 0;
+      const reader = res.body.getReader();
+      const chunks = [];
+      let got = 0;
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        chunks.push(value);
+        got += value.length;
+        if (onProgress) onProgress(got, total);
+      }
+      const buf = new Uint8Array(got);
+      let offset = 0;
+      chunks.forEach(c => { buf.set(c, offset); offset += c.length; });
+      return JSON.parse(new TextDecoder('utf-8').decode(buf));
+    }
+
+    function showWardProgress(got, total) {
+      const mb = (got / 1048576).toFixed(1);
+      const part = total ? ` of ${(total / 1048576).toFixed(0)}` : '';
+      const el = document.getElementById('status');
+      if (el) el.innerHTML = statusHtml(`Loading ward boundaries (first use only)... ${mb}${part} MB`);
+    }
+
+    // Ward boundaries are the biggest file (6,777 wards). They are only fetched the first time ward level is needed.
+    function ensureWards() {
+      if (state.wardsReady) return Promise.resolve(true);
+      if (state.wardsPromise) return state.wardsPromise;
+      state.wardsPromise = (async () => {
+        for (const path of [filesMin.ward, files.ward]) {
+          try {
+            const json = await fetchJsonWithProgress(path, showWardProgress);
+            const fc = objectToFeatureCollection(json, 'ward');
+            if (!fc.features.length) throw new Error('no features');
+            data.ward = fc;
+            prepareFeatures(data.ward, 'ward');
+            meta.ward.optimized = path === filesMin.ward;
+            state.wardsReady = true;
+            return true;
+          } catch (err) {
+            meta.ward.error = `${path}: ${err.message}`;
+          }
+        }
+        state.wardsFailed = true;
+        return false;
+      })();
+      return state.wardsPromise;
+    }
+
+    // After a colour change only the affected polygon is restyled; the map is no longer rebuilt from scratch.
+    function restyleAfterColorChange(singleLayerOnly) {
+      if (!state.currentGeo) return;
+      const level = state.currentLevel;
+
+      if (singleLayerOnly && state.selectedLayer && state.selected && state.selected.level === level && state.currentGeo.hasLayer(state.selectedLayer)) {
+        state.selectedLayer.setStyle(styleFor(level, state.selectedLayer.feature));
+        return;
+      }
+
+      state.currentGeo.setStyle(f => styleFor(level, f));
+    }
+
+    function showHoverTip(level, feature, latlng) {
+      const text = hoverLabelFor(level, feature);
+      if (!text) { hideHoverTip(); return; }
+      if (!state.hoverTip) state.hoverTip = L.tooltip({ direction: 'top', opacity: 0.96, offset: [0, -10] });
+      state.hoverTip.setContent(String(text)).setLatLng(latlng);
+      if (!map.hasLayer(state.hoverTip)) state.hoverTip.addTo(map);
+    }
+
+    function moveHoverTip(latlng) {
+      if (state.hoverTip && map.hasLayer(state.hoverTip)) state.hoverTip.setLatLng(latlng);
+    }
+
+    function hideHoverTip() {
+      if (state.hoverTip && map.hasLayer(state.hoverTip)) map.removeLayer(state.hoverTip);
+    }
+
+    // Cheap fingerprint of "what would be drawn". If it did not change, the expensive rebuild is skipped.
+    function featureSignature(level, features, labelOn) {
+      let sum = 0;
+      for (let i = 0; i < features.length; i++) sum += features[i]._n;
+      const first = features.length ? features[0]._id : '';
+      const last = features.length ? features[features.length - 1]._id : '';
+      return [
+        level, features.length, sum, first, last,
+        labelOn ? Math.round(map.getZoom() * 4) / 4 : 'nolabels',
+        (level === 'ward' && state.showHigherBorders) ? 'hb' : ''
+      ].join('|');
+    }
+
+    // ---------------------------------------------------------------------
+    // Toast messages, search, keyboard shortcuts
+    // ---------------------------------------------------------------------
+    let toastTimer = null;
+    function showToast(message, ms = 2800) {
+      const el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = message;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), ms);
+    }
+
+    function escapeHtml(s) {
+      return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function titleCase(s) {
+      return String(s || '').toLowerCase().replace(/(^|[\s-])([a-z])/g, (m, a, b) => a + b.toUpperCase());
+    }
+
+    let searchIndex = [];
+
+    function buildSearchIndex() {
+      const items = [];
+      data.province.features.forEach(f => {
+        const n = provinceName(f);
+        if (n) items.push({ name: n, type: 'Province', sub: '', f });
+      });
+
+      const districtFeatures = data.districtNamed.features.length ? data.districtNamed.features : data.district.features;
+      districtFeatures.forEach(f => {
+        const n = districtName(f) || districtOf(f);
+        if (n) items.push({ name: titleCase(n), type: 'District', sub: '', f });
+      });
+
+      data.municipality.features.forEach(f => {
+        const n = municipalityName(f);
+        if (n) items.push({ name: n, type: 'Municipality', sub: titleCase(districtOf(f)), f });
+      });
+
+      items.forEach(it => { it.key = normalize(it.name); });
+      searchIndex = items;
+    }
+
+    function runSearch(query) {
+      const box = document.getElementById('searchResults');
+      if (!box) return;
+      const q = normalize(query);
+      if (q.length < 2) { box.innerHTML = ''; box.style.display = 'none'; state.searchHits = []; return; }
+
+      const hits = [];
+      searchIndex.forEach(it => {
+        const at = it.key.indexOf(q);
+        if (at < 0) return;
+        hits.push({ it, score: (at === 0 ? 0 : 100) + it.key.length + (it.type === 'Municipality' ? 4 : 0) });
+      });
+      hits.sort((a, b) => a.score - b.score);
+
+      state.searchHits = hits.slice(0, 8).map(h => h.it);
+      box.innerHTML = state.searchHits.length
+        ? state.searchHits.map((it, i) => `<button type="button" class="search-hit" onclick="selectSearchHit(${i})"><b>${escapeHtml(it.name)}</b> <span class="muted">${it.type}${it.sub ? ' - ' + escapeHtml(it.sub) : ''}</span></button>`).join('')
+        : '<div class="mini-note" style="padding:4px 2px">No match</div>';
+      box.style.display = 'block';
+    }
+
+    function flashFeature(f) {
+      if (state.flashLayer) map.removeLayer(state.flashLayer);
+      const token = (state.flashToken = (state.flashToken || 0) + 1);
+      state.flashLayer = L.geoJSON({ type: 'Feature', properties: {}, geometry: f.geometry }, {
+        style: { color: '#ef4444', weight: 5, fillColor: '#ef4444', fillOpacity: 0.14 },
+        interactive: false
+      }).addTo(map);
+      setTimeout(() => {
+        if (state.flashToken === token && state.flashLayer) { map.removeLayer(state.flashLayer); state.flashLayer = null; }
+      }, 2600);
+    }
+
+    function selectSearchHit(i) {
+      const it = (state.searchHits || [])[i];
+      if (!it) return;
+
+      const b = it.f._bbox;
+      if (b) {
+        const panel = document.getElementById('controlPanel');
+        const right = panel && !panel.classList.contains('collapsed') && window.innerWidth > 760 ? 480 : 30;
+        map.fitBounds([[b.minLat, b.minLng], [b.maxLat, b.maxLng]], { paddingTopLeft: [30, 30], paddingBottomRight: [right, 30], maxZoom: 15 });
+      }
+      flashFeature(it.f);
+
+      const box = document.getElementById('searchResults');
+      if (box) box.style.display = 'none';
+    }
+
+    document.addEventListener('keydown', e => {
+      const tag = (e.target && e.target.tagName) || '';
+      const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(tag);
+
+      const isOpen = id => { const m = document.getElementById(id); return !!m && getComputedStyle(m).display !== 'none'; };
+
+      if (e.key === 'Escape') {
+        if (isOpen('savesModal')) closeSavesDialog();
+        else if (isOpen('pdfModal')) closePdfDialog();
+        else if (document.body.classList.contains('focus-mode')) toggleFocus(false);
+        else disableFillMode();
+        return;
+      }
+
+      if (typing || e.altKey) return;
+
+      if (!e.ctrlKey && !e.metaKey) {
+        if ((e.key === 'f' || e.key === 'F') && !isOpen('savesModal') && !isOpen('pdfModal')) { e.preventDefault(); toggleFocus(); }
+        return;
+      }
+
+      const key = e.key.toLowerCase();
+      if (key === 's') { e.preventDefault(); quickSave(); }
+      else if (key === 'z' && !e.shiftKey) { e.preventDefault(); undoColorChange(); }
+      else if (key === 'y' || (key === 'z' && e.shiftKey)) { e.preventDefault(); redoColorChange(); }
+    });
+
+    // =====================================================================
+    // PDF EXPORT  (self-contained: writes the PDF file format directly, no library)
+    // Draws vector polygons with the same fill colours, borders and labels as the map,
+    // and leaves out every panel / button / widget.
+    // =====================================================================
+
+    // Helvetica-Bold advance widths for ASCII 32..126 (1000 units per em), used to centre and wrap labels.
+    const PDF_FONT_WIDTHS = [
+      278,333,474,556,556,889,722,238,333,333,389,584,278,333,278,278,
+      556,556,556,556,556,556,556,556,556,556,333,333,584,584,584,611,
+      975,722,722,722,722,667,611,778,722,278,556,722,611,833,722,778,
+      667,778,722,667,611,722,667,944,667,667,611,333,278,333,584,556,
+      333,556,611,556,611,556,333,611,611,278,278,556,278,889,611,611,
+      611,611,389,556,333,611,556,778,556,556,500,389,280,389,584
+    ];
+
+    const PDF_PAPER = { A4: [595.28, 841.89], A3: [841.89, 1190.55], Letter: [612, 792] };
+    const PDF_LABEL_COLOR = { province: '#0b1220', district: '#111827', municipality: '#9a3412', ward: '#4c1d95' };
+    const PDF_FILL_OPACITY = { province: 0.76, district: 0.9, municipality: 0.9, ward: 0.94 };
+    const PDF_BG = '#eaf5fa';
+
+    function pdfClean(s) {
+      return String(s == null ? '' : s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\x20-\x7e]/g, '?');
+    }
+
+    function pdfEsc(s) {
+      return pdfClean(s).replace(/\\/g, '\\\\').replace(/\(/g, '\\(').replace(/\)/g, '\\)');
+    }
+
+    function pdfTextWidth(s, size, bold = true) {
+      const t = pdfClean(s);
+      let w = 0;
+      for (let i = 0; i < t.length; i++) w += PDF_FONT_WIDTHS[t.charCodeAt(i) - 32] || 556;
+      return (w / 1000) * size * (bold ? 1 : 0.93);
+    }
+
+    function pdfN(v) {
+      const r = Math.round(v * 100) / 100;
+      const s = String(r);
+      return s.indexOf('e') >= 0 || !Number.isFinite(r) ? '0' : s;
+    }
+
+    function pdfRgb(hex) {
+      let h = String(hex || '').trim().replace('#', '');
+      if (/^[0-9a-fA-F]{3}$/.test(h)) h = h.split('').map(c => c + c).join('');
+      if (!/^[0-9a-fA-F]{6}$/.test(h)) return [0, 0, 0];
+      return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
+    }
+
+    function pdfCol(rgb) {
+      return rgb.map(v => String(Math.round((v / 255) * 1000) / 1000)).join(' ');
+    }
+
+    function pdfFill(hex) { return `${pdfCol(pdfRgb(hex))} rg`; }
+    function pdfStroke(hex) { return `${pdfCol(pdfRgb(hex))} RG`; }
+
+    // Fill colours on screen are semi-transparent over the sea-blue background; PDF output blends them
+    // in advance so the page looks the same without needing transparency support in the viewer.
+    function pdfBlendHex(hex, opacity) {
+      const c = pdfRgb(hex), b = pdfRgb(PDF_BG);
+      return `${pdfCol(c.map((v, i) => v * opacity + b[i] * (1 - opacity)))} rg`;
+    }
+
+    function pdfNiceLength(target) {
+      const pow = Math.pow(10, Math.floor(Math.log10(target)));
+      let best = pow;
+      for (const m of [1, 2, 5, 10]) if (m * pow <= target) best = m * pow;
+      return best;
+    }
+
+    function pdfWrapLines(text, maxW, size) {
+      const lines = [];
+      String(text).split('<br>').forEach(segment => {
+        const words = segment.trim().split(/\s+/).filter(Boolean);
+        let line = '';
+        words.forEach(word => {
+          const test = line ? `${line} ${word}` : word;
+          if (line && pdfTextWidth(test, size) > maxW) { lines.push(line); line = word; }
+          else line = test;
+        });
+        if (line) lines.push(line);
+      });
+      return lines;
+    }
+
+    // Builds the page content stream. Pure function of "job": no map, DOM or global state is touched here.
+    function pdfCompose(job) {
+      const R = 6378137;
+      const DEG = Math.PI / 180;
+      const mercY = lat => {
+        const l = Math.max(-85, Math.min(85, lat));
+        return Math.log(Math.tan(Math.PI / 4 + l * DEG / 2)) * R;
+      };
+
+      const mx0 = job.ext.west * DEG * R, mx1 = job.ext.east * DEG * R;
+      const my0 = mercY(job.ext.south), my1 = mercY(job.ext.north);
+      const ex = mx1 - mx0, ey = my1 - my0;
+
+      const paper = PDF_PAPER[job.paper] || PDF_PAPER.A4;
+      const landscape = ex / ey > 1;
+      const W = landscape ? paper[1] : paper[0];
+      const H = landscape ? paper[0] : paper[1];
+
+      const M = 24;
+      const titleH = job.title ? 34 : 0;
+      const footH = (job.showLegend || job.showScale) ? 46 : 0;
+      const availW = W - 2 * M;
+      const availH = H - 2 * M - titleH - footH - (footH ? 6 : 0);
+      const s = Math.min(availW / ex, availH / ey);
+      const fw = ex * s, fh = ey * s;
+      const fx = (W - fw) / 2;
+      const frameTop = H - M - titleH - (availH - fh) / 2;
+      const fy = frameTop - fh;
+
+      const k = job.pxWidth ? Math.max(0.25, Math.min(1, fw / job.pxWidth)) : 0.42;
+      const level = job.level;
+      const weight = Math.max(0.2, { province: 5.8, district: 4.4, municipality: 3.0, ward: 1.15 }[level] * k);
+      const opacity = PDF_FILL_OPACITY[level];
+      const minD2 = Math.pow(job.view ? 0.15 : 0.3, 2);
+
+      const X = lng => fx + (lng * DEG * R - mx0) * s;
+      const Y = lat => fy + (mercY(lat) - my0) * s;
+
+      const out = [];
+      out.push('q');
+      out.push(`${pdfN(fx)} ${pdfN(fy)} ${pdfN(fw)} ${pdfN(fh)} re W n`);
+      out.push(`${pdfFill(PDF_BG)} ${pdfN(fx)} ${pdfN(fy)} ${pdfN(fw)} ${pdfN(fh)} re f`);
+      out.push(`1 J 1 j ${pdfStroke(job.borderColor)}`);
+
+      const inView = f => {
+        const b = f._bbox;
+        if (!job.view || !b) return true;
+        return !(b.maxLng < job.ext.west || b.minLng > job.ext.east || b.maxLat < job.ext.south || b.minLat > job.ext.north);
+      };
+
+      const drawn = [];
+      const path = [];
+      job.features.forEach(f => {
+        const g = f.geometry;
+        if (!g || !inView(f)) return;
+        const polys = g.type === 'Polygon' ? [g.coordinates] : (g.type === 'MultiPolygon' ? g.coordinates : null);
+        if (!polys) return;
+
+        path.length = 0;
+        polys.forEach(poly => poly.forEach(ring => {
+          if (!ring || ring.length < 3) return;
+          const start = path.length;
+          let lastX = 0, lastY = 0, n = 0;
+          for (let i = 0; i < ring.length; i++) {
+            const x = X(ring[i][0]), y = Y(ring[i][1]);
+            if (n === 0) { path.push(`${pdfN(x)} ${pdfN(y)} m`); lastX = x; lastY = y; n = 1; continue; }
+            const dx = x - lastX, dy = y - lastY;
+            if (dx * dx + dy * dy >= minD2 || i === ring.length - 1) {
+              path.push(`${pdfN(x)} ${pdfN(y)} l`);
+              lastX = x; lastY = y; n++;
+            }
+          }
+          if (n < 3) path.length = start;
+          else path.push('h');
+        }));
+        if (!path.length) return;
+
+        out.push(`${pdfBlendHex(job.fillOf(f), opacity)} ${pdfN(weight)} w`);
+        for (let i = 0; i < path.length; i++) out.push(path[i]);
+        out.push('B*');
+        drawn.push(f);
+      });
+
+      // Optional municipality borders drawn over wards (same as the "Show higher borders" switch)
+      if (job.higherEdges && job.higherEdges.features.length) {
+        out.push(`${pdfStroke('#ea580c')} ${pdfN(Math.max(0.3, 5 * k))} w`);
+        job.higherEdges.features.forEach(lf => {
+          const c = lf.geometry.coordinates;
+          out.push(`${pdfN(X(c[0][0]))} ${pdfN(Y(c[0][1]))} m ${pdfN(X(c[1][0]))} ${pdfN(Y(c[1][1]))} l`);
+        });
+        out.push('S');
+      }
+
+      // Labels (province / district / municipality names, ward numbers) with a white halo like on screen
+      let labelCount = 0;
+      if (job.showLabels) {
+        const halo = [], fillOps = [];
+        drawn.forEach(f => {
+          const text = job.textOf(f);
+          if (!text) return;
+          const c = job.centerOf(f);
+          if (!c) return;
+          if (job.view && (c[1] < job.ext.west || c[1] > job.ext.east || c[0] < job.ext.south || c[0] > job.ext.north)) return;
+
+          const b = f._bbox;
+          if (!b) return;
+          const wPt = Math.abs(X(b.maxLng) - X(b.minLng));
+          const hPt = Math.abs(Y(b.maxLat) - Y(b.minLat));
+          const box = { w: Math.max(8, wPt / k), h: Math.max(8, hPt / k) };
+          box.side = Math.min(box.w, box.h);
+
+          let size = job.fontFn(level, box, text) * k;
+          if (size < 3) return;
+          const bx = job.boxFn(level, box);
+          const maxW = Math.max(10, bx.w * k);
+          const maxH = Math.max(10, bx.h * k);
+
+          const shown = job.displayFn(level, text);
+          let lines = pdfWrapLines(shown, maxW, size);
+          if (!lines.length) return;
+          const lh0 = size * 0.95;
+          const fit = Math.min(1, (maxH * 1.6) / (lines.length * lh0));
+          if (fit < 1) { size = Math.max(3, size * Math.max(fit, 0.6)); lines = pdfWrapLines(shown, maxW, size); }
+          const lh = size * 0.95;
+
+          const cx = X(c[1]), cy = Y(c[0]);
+          const top = cy + (lines.length * lh) / 2;
+          const color = pdfFill(PDF_LABEL_COLOR[level]);
+          const haloW = Math.max(0.5, size * 0.2);
+
+          lines.forEach((line, i) => {
+            const tw = pdfTextWidth(line, size);
+            const tx = pdfN(cx - tw / 2), ty = pdfN(top - size * 0.8 - i * lh);
+            halo.push(`${pdfN(haloW)} w BT /F1 ${pdfN(size)} Tf 1 Tr ${tx} ${ty} Td (${pdfEsc(line)}) Tj ET`);
+            fillOps.push(`${color} BT /F1 ${pdfN(size)} Tf 0 Tr ${tx} ${ty} Td (${pdfEsc(line)}) Tj ET`);
+          });
+          labelCount++;
+        });
+        if (halo.length) {
+          out.push(`1 1 1 RG 1 j`);
+          halo.forEach(o => out.push(o));
+          fillOps.forEach(o => out.push(o));
+        }
+      }
+
+      out.push('Q');
+      out.push(`${pdfStroke('#475569')} 0.7 w ${pdfN(fx)} ${pdfN(fy)} ${pdfN(fw)} ${pdfN(fh)} re S`);
+
+      // Title
+      if (job.title) {
+        let tsize = 16;
+        const tw = pdfTextWidth(job.title, tsize);
+        if (tw > availW) tsize = Math.max(8, tsize * availW / tw);
+        const tx = (W - pdfTextWidth(job.title, tsize)) / 2;
+        out.push(`${pdfFill('#0f172a')} BT /F1 ${pdfN(tsize)} Tf ${pdfN(tx)} ${pdfN(H - M - 18)} Td (${pdfEsc(job.title)}) Tj ET`);
+      }
+
+      // Footer: legend, meta line, scale bar
+      if (footH) {
+        if (job.showLegend) {
+          const items = [['Province border', job.borders.province]];
+          if (level !== 'province') items.push(['District border', job.borders.district]);
+          if (level === 'municipality' || level === 'ward') items.push(['Municipality border', job.borders.municipality]);
+          if (level === 'ward') items.push(['Ward border', job.borders.ward]);
+          if (job.higherEdges) items.push(['Municipality border (over wards)', '#ea580c']);
+          let lx = M;
+          const ly = M + 32;
+          items.forEach(([label, color]) => {
+            out.push(`${pdfFill(color)} ${pdfN(lx)} ${pdfN(ly - 1)} 16 3.6 re f`);
+            out.push(`${pdfFill('#0f172a')} BT /F2 7.5 Tf ${pdfN(lx + 21)} ${pdfN(ly - 1.5)} Td (${pdfEsc(label)}) Tj ET`);
+            lx += 21 + pdfTextWidth(label, 7.5, false) + 16;
+          });
+        }
+        out.push(`${pdfFill('#64748b')} BT /F2 7 Tf ${pdfN(M)} ${pdfN(M + 8)} Td (${pdfEsc(job.meta)}) Tj ET`);
+
+        if (job.showScale) {
+          const centerLat = (job.ext.south + job.ext.north) / 2;
+          const metresPerPt = Math.cos(centerLat * DEG) / s;
+          const nice = pdfNiceLength(metresPerPt * 130);
+          const barLen = nice / metresPerPt;
+          const label = nice >= 1000 ? `${nice / 1000} km` : `${nice} m`;
+          const bx1 = W - M, bx0 = bx1 - barLen, by = M + 14;
+          out.push(`${pdfStroke('#0f172a')} 1.3 w 0 J ${pdfN(bx0)} ${pdfN(by)} m ${pdfN(bx1)} ${pdfN(by)} l S`);
+          out.push(`1 w ${pdfN(bx0)} ${pdfN(by - 3)} m ${pdfN(bx0)} ${pdfN(by + 3)} l S ${pdfN(bx1)} ${pdfN(by - 3)} m ${pdfN(bx1)} ${pdfN(by + 3)} l S`);
+          out.push(`${pdfFill('#0f172a')} BT /F2 7.5 Tf ${pdfN(bx1 - pdfTextWidth(label, 7.5, false))} ${pdfN(by + 6)} Td (${pdfEsc(label)}) Tj ET`);
+        }
+      }
+
+      return { content: out.join('\n'), W, H, featureCount: drawn.length, labelCount };
+    }
+
+    async function pdfDeflate(bytes) {
+      if (typeof CompressionStream === 'undefined') return null;
+      try {
+        const stream = new Blob([bytes]).stream().pipeThrough(new CompressionStream('deflate'));
+        return new Uint8Array(await new Response(stream).arrayBuffer());
+      } catch (e) {
+        return null;
+      }
+    }
+
+    async function pdfAssemble(content, W, H, title) {
+      const enc = new TextEncoder();
+      const raw = enc.encode(content);
+      let body = await pdfDeflate(raw);
+      const filter = body ? '/Filter /FlateDecode ' : '';
+      if (!body) body = raw;
+
+      const parts = [];
+      const offsets = [];
+      let len = 0;
+      const push = u8 => { parts.push(u8); len += u8.length; };
+      const pushS = s => push(enc.encode(s));
+      const obj = (n, s) => { offsets[n] = len; pushS(`${n} 0 obj\n${s}\nendobj\n`); };
+
+      const d = new Date();
+      const p2 = v => String(v).padStart(2, '0');
+      const stamp = `D:${d.getFullYear()}${p2(d.getMonth() + 1)}${p2(d.getDate())}${p2(d.getHours())}${p2(d.getMinutes())}${p2(d.getSeconds())}`;
+
+      pushS('%PDF-1.4\n%\u00e2\u00e3\u00cf\u00d3\n');
+      obj(1, '<< /Type /Catalog /Pages 2 0 R >>');
+      obj(2, '<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
+      obj(3, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pdfN(W)} ${pdfN(H)}] /Resources << /Font << /F1 5 0 R /F2 6 0 R >> >> /Contents 4 0 R >>`);
+      offsets[4] = len;
+      pushS(`4 0 obj\n<< ${filter}/Length ${body.length} >>\nstream\n`);
+      push(body);
+      pushS('\nendstream\nendobj\n');
+      obj(5, '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
+      obj(6, '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');
+      obj(7, `<< /Title (${pdfEsc(title)}) /Producer (NepalMap) /CreationDate (${stamp}) >>`);
+
+      const xrefPos = len;
+      let xref = 'xref\n0 8\n0000000000 65535 f \n';
+      for (let i = 1; i <= 7; i++) xref += `${String(offsets[i]).padStart(10, '0')} 00000 n \n`;
+      pushS(xref);
+      pushS(`trailer\n<< /Size 8 /Root 1 0 R /Info 7 0 R >>\nstartxref\n${xrefPos}\n%%EOF\n`);
+
+      const file = new Uint8Array(len);
+      let o = 0;
+      parts.forEach(p => { file.set(p, o); o += p.length; });
+      return file;
+    }
+
+    // ---------- Browser side: collect what is on screen and hand it to the writer ----------
+
+    function allFeaturesForLevel(level) {
+      return level === 'district' && data.districtNamed.features.length ? data.districtNamed.features : data[level].features;
+    }
+
+    // The part of the map that is really visible: the map window minus the control panel / colour column on the right.
+    function exportViewRegion() {
+      const size = map.getSize();
+      const mapRect = document.getElementById('map').getBoundingClientRect();
+      let right = size.x;
+      ['controlPanel', 'floatingColourColumn'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el || getComputedStyle(el).display === 'none') return;
+        const r = el.getBoundingClientRect();
+        if (r.width > 0 && r.left - mapRect.left > size.x * 0.3) right = Math.min(right, r.left - mapRect.left - 8);
+      });
+      right = Math.max(right, size.x * 0.3);
+      const sw = map.containerPointToLatLng([0, size.y]);
+      const ne = map.containerPointToLatLng([right, 0]);
+      return { bounds: L.latLngBounds(sw, ne), pxWidth: right };
+    }
+
+    function readPdfOptions() {
+      const val = id => { const el = document.getElementById(id); return el ? el.value : ''; };
+      const chk = id => { const el = document.getElementById(id); return !!(el && el.checked); };
+      const areaEl = document.querySelector('input[name="pdfArea"]:checked');
+      return {
+        title: val('pdfTitle').trim(),
+        area: areaEl ? areaEl.value : 'view',
+        paper: val('pdfPaper') || 'A4',
+        labels: chk('pdfLabels'),
+        legend: chk('pdfLegend'),
+        scale: chk('pdfScale')
+      };
+    }
+
+    function savePdfOptions(o) {
+      try { localStorage.setItem('nepalMapPdfOptionsV1', JSON.stringify({ paper: o.paper, legend: o.legend, scale: o.scale, area: o.area })); } catch (e) {}
+    }
+
+    function loadPdfOptions() {
+      try { return JSON.parse(localStorage.getItem('nepalMapPdfOptionsV1') || '{}'); } catch (e) { return {}; }
+    }
+
+    function buildPdfJob(opts) {
+      const level = state.currentLevel;
+      const all = level ? allFeaturesForLevel(level) : [];
+      if (!all.length) throw new Error('Nothing is drawn on the map yet.');
+
+      let ext, features, view, pxWidth = null;
+      if (opts.area === 'view') {
+        const region = exportViewRegion();
+        const b = region.bounds;
+        ext = { west: b.getWest(), south: b.getSouth(), east: b.getEast(), north: b.getNorth() };
+        features = all.filter(f => boundsIntersects(f._bbox, b));
+        view = true;
+        pxWidth = region.pxWidth;
+      } else {
+        const b = (state.nepalBounds && state.nepalBounds.isValid() ? state.nepalBounds : L.latLngBounds([[26.3, 80.0], [30.5, 88.3]])).pad(0.02);
+        ext = { west: b.getWest(), south: b.getSouth(), east: b.getEast(), north: b.getNorth() };
+        features = all;
+        view = false;
+      }
+      if (!features.length) throw new Error('No areas inside the current view.');
+
+      const date = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+      const levelName = level.charAt(0).toUpperCase() + level.slice(1);
+      const higherEdges = (level === 'ward' && state.showHigherBorders) ? buildDifferentMunicipalityEdges(features) : null;
+
+      return {
+        level, features, ext, view, pxWidth, higherEdges,
+        paper: opts.paper,
+        title: opts.title,
+        showLabels: opts.labels,
+        showLegend: opts.legend,
+        showScale: opts.scale,
+        borderColor: border[level],
+        borders: border,
+        fillOf: f => fillColor(level, f),
+        textOf: f => labelFor(level, f),
+        centerOf: f => labelCenter(f),
+        fontFn: labelFontSizeFromBox,
+        boxFn: labelBoxSizeFromBox,
+        displayFn: displayText,
+        meta: `Nepal Political Map | ${levelName} level | ${view ? 'Map view' : 'Whole Nepal'} | ${date}`
+      };
+    }
+
+    async function makePdfBytes(opts) {
+      const job = buildPdfJob(opts);
+      const page = pdfCompose(job);
+      const bytes = await pdfAssemble(page.content, page.W, page.H, opts.title || `Nepal Political Map - ${job.level}`);
+      return { bytes, info: page };
+    }
+
+    function pdfFileName() {
+      const d = new Date();
+      const p2 = v => String(v).padStart(2, '0');
+      return `nepal-map-${state.currentLevel || 'map'}-${d.getFullYear()}${p2(d.getMonth() + 1)}${p2(d.getDate())}.pdf`;
+    }
+
+    function downloadBytes(bytes, name, type) {
+      const blob = new Blob([bytes], { type });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = name;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+    }
+
+    function openPdfDialog() {
+      if (!state.currentLevel) { showToast('The map is still loading.'); return; }
+      const saved = loadPdfOptions();
+      const set = (id, v) => { const el = document.getElementById(id); if (el && v !== undefined) el.value = v; };
+      const setChk = (id, v) => { const el = document.getElementById(id); if (el && v !== undefined) el.checked = !!v; };
+      set('pdfPaper', saved.paper);
+      setChk('pdfLegend', saved.legend);
+      setChk('pdfScale', saved.scale);
+      setChk('pdfLabels', document.getElementById('labelsToggle').checked);
+      const radio = document.querySelector(`input[name="pdfArea"][value="${saved.area || 'view'}"]`);
+      if (radio) radio.checked = true;
+      document.getElementById('pdfInfo').textContent = `Detail level in the PDF: ${state.currentLevel} (the level shown on the map now).`;
+      document.getElementById('pdfModal').style.display = 'flex';
+    }
+
+    function closePdfDialog() {
+      document.getElementById('pdfModal').style.display = 'none';
+    }
+
+    async function runPdfExport() {
+      const opts = readPdfOptions();
+      savePdfOptions(opts);
+      closePdfDialog();
+      showToast(opts.area === 'nepal' && state.currentLevel === 'ward' ? 'Preparing PDF of all wards, this can take a few seconds...' : 'Preparing PDF...', 60000);
+      await new Promise(r => setTimeout(r, 40));
+      try {
+        const t0 = performance.now();
+        const { bytes, info } = await makePdfBytes(opts);
+        downloadBytes(bytes, pdfFileName(), 'application/pdf');
+        showToast(`PDF saved: ${info.featureCount} areas, ${info.labelCount} labels, ${(bytes.length / 1024).toFixed(0)} KB (${((performance.now() - t0) / 1000).toFixed(1)} s)`, 4500);
+      } catch (err) {
+        console.error(err);
+        showToast(`PDF export failed: ${err.message}`, 7000);
+      }
+    }
+
+    // =====================================================================
+    // SAVES: several named snapshots of the colours + map position
+    // =====================================================================
+    const SAVES_KEY = 'nepalMapSavesV1';
+    let savesStore = loadSavesStore();
+    let renamingId = null;
+    let pendingDeleteId = null;
+    let pendingDeleteTimer = null;
+    let autoSaveTimer = null;
+    let suppressSaveSync = false;
+
+    function loadSavesStore() {
+      try {
+        const s = JSON.parse(localStorage.getItem(SAVES_KEY) || 'null');
+        if (s && Array.isArray(s.items)) {
+          return {
+            items: s.items.filter(it => it && it.id && it.colors),
+            activeId: s.activeId || null,
+            auto: !!s.auto
+          };
+        }
+      } catch (e) {}
+      return { items: [], activeId: null, auto: false };
+    }
+
+    // ---- Mirror to disk (via server.py) so app updates never delete the data ----
+    var serverState = { ok: false, dir: '', pending: {}, timer: null };
+
+    function serverMirror(name, obj) {
+      if (!serverState.ok) return;
+      serverState.pending[name] = obj;
+      clearTimeout(serverState.timer);
+      serverState.timer = setTimeout(flushServer, 400);
+    }
+
+    function flushServer() {
+      const p = serverState.pending;
+      serverState.pending = {};
+      Object.keys(p).forEach(name => {
+        fetch('/api/store/' + name, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(p[name]) })
+          .catch(() => { serverState.pending[name] = serverState.pending[name] || p[name]; });
+      });
+    }
+
+    window.addEventListener('pagehide', () => {
+      if (!serverState.ok) return;
+      clearTimeout(serverState.timer);
+      const p = serverState.pending;
+      serverState.pending = {};
+      Object.keys(p).forEach(name => {
+        try { navigator.sendBeacon('/api/store/' + name, new Blob([JSON.stringify(p[name])], { type: 'application/json' })); } catch (e) {}
+      });
+    });
+
+    async function serverGet(name) {
+      try {
+        const r = await fetch('/api/store/' + name, { cache: 'no-store' });
+        if (!r.ok) return null;
+        return await r.json();
+      } catch (e) { return null; }
+    }
+
+    async function syncFromServer() {
+      const note = document.getElementById('storageNote');
+      try {
+        const r = await fetch('/api/ping', { cache: 'no-store' });
+        const j = r.ok ? await r.json() : null;
+        if (!j || !j.ok) throw new Error('no server');
+        serverState.ok = true;
+        serverState.dir = j.dir || '';
+      } catch (e) {
+        if (note) note.textContent = 'Stored in this browser only. Start the map with the launcher to also keep it safe from app updates.';
+        return;
+      }
+
+      const sv = await serverGet('saves');
+      if (sv && Array.isArray(sv.items)) {
+        const local = new Map(savesStore.items.map(s => [s.id, s]));
+        const merged = [];
+        sv.items.forEach(s => {
+          if (!s || !s.id || !s.colors) return;
+          const l = local.get(s.id);
+          merged.push(l && (l.updated || 0) > (s.updated || 0) ? l : s);
+          local.delete(s.id);
+        });
+        local.forEach(s => merged.push(s));
+        savesStore.items = merged;
+        if (sv.activeId && merged.some(s => s.id === sv.activeId)) savesStore.activeId = sv.activeId;
+        savesStore.auto = !!sv.auto;
+      }
+      persistSaves();
+
+      const sc = await serverGet('colors');
+      const localEmpty = canonColors(state.colors) === canonColors({});
+      if (sc && localEmpty && canonColors(sc) !== canonColors({})) {
+        state.colors = normalizeColorState(sc);
+        saveColors();
+        try { restyleAfterColorChange(false); } catch (e) {}
+      } else {
+        serverMirror('colors', state.colors);
+      }
+
+      if (note) note.textContent = 'Also stored on disk in ' + serverState.dir + ' (safe from app updates).';
+      updateSaveChip();
+      renderSavesList();
+    }
+
+    function persistSaves() {
+      let ok = false;
+      try {
+        localStorage.setItem(SAVES_KEY, JSON.stringify(savesStore));
+        ok = true;
+      } catch (e) {}
+      serverMirror('saves', savesStore);
+      if (!ok && !serverState.ok) {
+        showToast('Could not store the save: browser storage is full. Export your saves and delete old ones.', 6500);
+        return false;
+      }
+      return true;
+    }
+
+    function newSaveId() { return 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+    function activeSave() { return savesStore.items.find(s => s.id === savesStore.activeId) || null; }
+    function saveById(id) { return savesStore.items.find(s => s.id === id) || null; }
+
+    // Same colours always give the same text, whatever order they were painted in.
+    function canonColors(colors) {
+      const c = normalizeColorState(colors);
+      return ['province', 'district', 'municipality', 'ward'].map(level =>
+        Object.keys(c[level]).sort().map(k => k + '=' + c[level][k]).join(',')
+      ).join('|');
+    }
+
+    function isDirty() {
+      const a = activeSave();
+      return !!a && canonColors(a.colors) !== canonColors(state.colors);
+    }
+
+    function describeColors(colors) {
+      const c = normalizeColorState(colors);
+      const parts = [];
+      [['province', 'province'], ['district', 'district'], ['municipality', 'municipality'], ['ward', 'ward']].forEach(([key, word]) => {
+        const n = Object.keys(c[key]).length;
+        if (n) parts.push(`${n} ${word}${n === 1 ? '' : 's'}`);
+      });
+      return parts.length ? 'Coloured: ' + parts.join(', ') : 'No colours yet';
+    }
+
+    function currentViewInfo() {
+      const c = map.getCenter();
+      return { lat: Math.round(c.lat * 1e5) / 1e5, lng: Math.round(c.lng * 1e5) / 1e5, zoom: map.getZoom() };
+    }
+
+    function formatWhen(ts) {
+      try { return new Date(ts).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); }
+      catch (e) { return ''; }
+    }
+
+    function updateSaveChip() {
+      const label = document.getElementById('savesActiveLabel');
+      const badge = document.getElementById('saveBadge');
+      const btn = document.getElementById('saveQuickBtn');
+      if (!label || !badge || !btn) return;
+
+      const a = activeSave();
+      if (!a) {
+        label.textContent = 'Working map (not saved yet)';
+        badge.textContent = '';
+        badge.className = 'save-badge';
+        btn.textContent = 'Save';
+        return;
+      }
+
+      const dirty = isDirty();
+      label.textContent = a.name;
+      label.title = a.name;
+      badge.textContent = dirty ? 'Unsaved changes' : 'Saved';
+      badge.className = 'save-badge ' + (dirty ? 'dirty' : 'clean');
+      btn.textContent = dirty ? 'Update save' : 'Saved ✓';
+    }
+
+    function onColorsChanged() {
+      try {
+        if (suppressSaveSync) return;
+        updateSaveChip();
+        if (savesStore.auto && activeSave()) {
+          clearTimeout(autoSaveTimer);
+          autoSaveTimer = setTimeout(() => {
+            if (activeSave() && isDirty()) { updateSaveFromCurrent(savesStore.activeId, true); }
+          }, 700);
+        }
+        const modal = document.getElementById('savesModal');
+        if (modal && modal.style.display === 'flex') renderSavesList();
+      } catch (e) {}
+    }
+
+    function createSave(name) {
+      const now = Date.now();
+      const item = { id: newSaveId(), name, created: now, updated: now, colors: cloneColors(), view: currentViewInfo() };
+      const prevActive = savesStore.activeId;
+      savesStore.items.unshift(item);
+      savesStore.activeId = item.id;
+      if (!persistSaves()) {
+        savesStore.items.shift();
+        savesStore.activeId = prevActive;
+        return null;
+      }
+      updateSaveChip();
+      return item;
+    }
+
+    function updateSaveFromCurrent(id, silent) {
+      const item = saveById(id);
+      if (!item) return false;
+      item.colors = cloneColors();
+      item.view = currentViewInfo();
+      item.updated = Date.now();
+      if (!persistSaves()) return false;
+      updateSaveChip();
+      renderSavesList();
+      if (!silent) showToast(`Updated "${item.name}"`);
+      return true;
+    }
+
+    function openSave(id) {
+      const item = saveById(id);
+      if (!item) return;
+
+      suppressSaveSync = true;
+      try {
+        pushUndoSnapshot();
+        restoreColorState(JSON.parse(JSON.stringify(item.colors)));
+      } finally {
+        suppressSaveSync = false;
+      }
+
+      savesStore.activeId = id;
+      persistSaves();
+
+      if (item.view && Number.isFinite(item.view.lat) && Number.isFinite(item.view.lng) && Number.isFinite(item.view.zoom)) {
+        map.setView([item.view.lat, item.view.lng], item.view.zoom, { animate: false });
+      }
+
+      updateSaveChip();
+      renderSavesList();
+      showToast(`Opened "${item.name}". Edits continue from here.`);
+    }
+
+    function quickSave() {
+      const a = activeSave();
+      if (!a) { openSavesDialog(true); return; }
+      if (!isDirty()) { showToast(`"${a.name}" is already up to date.`); return; }
+      updateSaveFromCurrent(a.id, false);
+    }
+
+    function createSaveFromInput() {
+      const input = document.getElementById('newSaveName');
+      let name = (input.value || '').trim();
+      if (!name) name = `Save ${savesStore.items.length + 1}`;
+      const item = createSave(name);
+      if (!item) return;
+      input.value = '';
+      renderSavesList();
+      showToast(`Saved "${item.name}". You can keep editing; use Update to store changes.`);
+    }
+
+    function startRename(id) {
+      renamingId = id;
+      renderSavesList();
+      const el = document.getElementById('renameInput');
+      if (el) { el.focus(); el.select(); }
+    }
+
+    function commitRename(id) {
+      if (renamingId !== id) return;
+      const el = document.getElementById('renameInput');
+      const item = saveById(id);
+      renamingId = null;
+      if (item && el) {
+        const name = el.value.trim();
+        if (name && name !== item.name) { item.name = name; persistSaves(); }
+      }
+      updateSaveChip();
+      renderSavesList();
+    }
+
+    function cancelRename() {
+      renamingId = null;
+      renderSavesList();
+    }
+
+    function duplicateSave(id) {
+      const src = saveById(id);
+      if (!src) return;
+      const now = Date.now();
+      const copy = { id: newSaveId(), name: src.name + ' (copy)', created: now, updated: now, colors: JSON.parse(JSON.stringify(src.colors)), view: src.view ? Object.assign({}, src.view) : null };
+      savesStore.items.splice(savesStore.items.indexOf(src) + 1, 0, copy);
+      if (!persistSaves()) { savesStore.items.splice(savesStore.items.indexOf(copy), 1); return; }
+      renderSavesList();
+      showToast(`Duplicated as "${copy.name}"`);
+    }
+
+    function deleteSave(id) {
+      if (pendingDeleteId !== id) {
+        pendingDeleteId = id;
+        clearTimeout(pendingDeleteTimer);
+        pendingDeleteTimer = setTimeout(() => { pendingDeleteId = null; renderSavesList(); }, 3000);
+        renderSavesList();
+        return;
+      }
+      clearTimeout(pendingDeleteTimer);
+      pendingDeleteId = null;
+      const item = saveById(id);
+      savesStore.items = savesStore.items.filter(s => s.id !== id);
+      if (savesStore.activeId === id) savesStore.activeId = null;
+      persistSaves();
+      updateSaveChip();
+      renderSavesList();
+      if (item) showToast(`Deleted "${item.name}". The map on screen was not changed.`);
+    }
+
+    function setAutoUpdate(on) {
+      savesStore.auto = !!on;
+      persistSaves();
+      if (on && activeSave() && isDirty()) updateSaveFromCurrent(savesStore.activeId, true);
+    }
+
+    function renderSavesList() {
+      const box = document.getElementById('savesList');
+      if (!box) return;
+
+      if (!savesStore.items.length) {
+        box.innerHTML = '<div class="saves-empty">No saves yet. Type a name above and press <b>Save as new</b>.</div>';
+        return;
+      }
+
+      box.innerHTML = savesStore.items.map(s => {
+        const isActive = s.id === savesStore.activeId;
+        const dirty = isActive && isDirty();
+        const nameHtml = renamingId === s.id
+          ? `<input class="rename-input" id="renameInput" type="text" maxlength="60" value="${escapeHtml(s.name)}" onkeydown="if(event.key==='Enter'){commitRename('${s.id}')}else if(event.key==='Escape'){event.stopPropagation();cancelRename()}" onblur="commitRename('${s.id}')">`
+          : `<span class="save-name" title="${escapeHtml(s.name)}">${escapeHtml(s.name)}</span>`;
+        const pill = isActive ? `<span class="pill">${dirty ? 'Open - unsaved changes' : 'Open'}</span>` : '';
+        const openBtn = isActive ? '' : `<button class="blue" onclick="openSave('${s.id}')">Open</button>`;
+        const updateBtn = isActive ? `<button class="blue" ${dirty ? '' : 'disabled'} onclick="updateSaveFromCurrent('${s.id}', false)">Update</button>` : '';
+        const delBtn = pendingDeleteId === s.id
+          ? `<button class="danger-confirm" onclick="deleteSave('${s.id}')">Really delete?</button>`
+          : `<button class="secondary" onclick="deleteSave('${s.id}')">Delete</button>`;
+        return `<div class="save-item${isActive ? ' active' : ''}">
+          <div class="save-top">${nameHtml}${pill}</div>
+          <div class="save-meta">${escapeHtml(formatWhen(s.updated))} · ${escapeHtml(describeColors(s.colors))}</div>
+          <div class="save-actions">${openBtn}${updateBtn}
+            <button class="secondary" onclick="startRename('${s.id}')">Rename</button>
+            <button class="secondary" onclick="duplicateSave('${s.id}')">Duplicate</button>
+            ${delBtn}
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    function openSavesDialog(focusName) {
+      const auto = document.getElementById('autoUpdateToggle');
+      if (auto) auto.checked = !!savesStore.auto;
+      renamingId = null;
+      pendingDeleteId = null;
+      renderSavesList();
+      document.getElementById('savesModal').style.display = 'flex';
+      if (focusName) setTimeout(() => { const el = document.getElementById('newSaveName'); if (el) el.focus(); }, 30);
+    }
+
+    function closeSavesDialog() {
+      document.getElementById('savesModal').style.display = 'none';
+      renamingId = null;
+      pendingDeleteId = null;
+    }
+
+    function exportSaves() {
+      if (!savesStore.items.length) { showToast('There are no saves to export yet.'); return; }
+      const payload = { app: 'NepalMap', version: 1, exported: new Date().toISOString(), items: savesStore.items };
+      const d = new Date();
+      const p2 = v => String(v).padStart(2, '0');
+      downloadBytes(JSON.stringify(payload), `nepal-map-saves-${d.getFullYear()}${p2(d.getMonth() + 1)}${p2(d.getDate())}.json`, 'application/json');
+      showToast(`Exported ${savesStore.items.length} save${savesStore.items.length === 1 ? '' : 's'}.`);
+    }
+
+    function importSaves(event) {
+      const file = event.target.files && event.target.files[0];
+      event.target.value = '';
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const json = JSON.parse(reader.result);
+          const incoming = [];
+          const now = Date.now();
+
+          if (json && Array.isArray(json.items)) {
+            json.items.forEach(it => {
+              if (!it || typeof it.colors !== 'object' || !it.colors) return;
+              incoming.push({
+                id: newSaveId(),
+                name: String(it.name || 'Imported save').slice(0, 60),
+                created: Number(it.created) || now,
+                updated: Number(it.updated) || now,
+                colors: normalizeColorState(it.colors),
+                view: it.view || null
+              });
+            });
+          } else if (json && (json.province || json.district || json.municipality || json.ward)) {
+            // Old single-colour backup file
+            incoming.push({ id: newSaveId(), name: file.name.replace(/\.json$/i, '').slice(0, 60) || 'Imported backup', created: now, updated: now, colors: normalizeColorState(json), view: null });
+          }
+
+          if (!incoming.length) { showToast('That file does not contain any saves.', 4500); return; }
+          savesStore.items = incoming.concat(savesStore.items);
+          if (!persistSaves()) { savesStore.items = savesStore.items.slice(incoming.length); return; }
+          renderSavesList();
+          showToast(`Imported ${incoming.length} save${incoming.length === 1 ? '' : 's'}.`);
+        } catch (err) {
+          showToast('Could not read that file.', 4500);
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // =====================================================================
+    // FOCUS VIEW and small UI helpers
+    // =====================================================================
+    function toggleFocus(force) {
+      const on = typeof force === 'boolean' ? force : !document.body.classList.contains('focus-mode');
+      document.body.classList.toggle('focus-mode', on);
+      const btn = document.getElementById('focusBtn');
+      if (btn) btn.classList.toggle('on', on);
+      if (on) showToast('Focus view. Press Esc or F to bring the controls back.', 3000);
+      setTimeout(() => map.invalidateSize(), 60);
+    }
+
+    function setTab(name) {
+      document.querySelectorAll('#panelTabs button').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+      document.querySelectorAll('.tab-pane').forEach(p => p.classList.toggle('active', p.dataset.pane === name));
+      try { localStorage.setItem('nepalMapTabV1', name); } catch (e) {}
+    }
+
+    window.addEventListener('load', () => {
+      let t = 'map';
+      try { t = localStorage.getItem('nepalMapTabV1') || 'map'; } catch (e) {}
+      if (!document.querySelector('.tab-pane[data-pane="' + t + '"]')) t = 'map';
+      setTab(t);
+    });
+
+    function markActiveLevel(level) {
+      document.querySelectorAll('#levelSeg button').forEach(b => b.classList.toggle('active', b.dataset.level === level));
+    }
+
+    function fitNepal() {
+      if (!state.nepalBounds || !state.nepalBounds.isValid()) return;
+      const panel = document.getElementById('controlPanel');
+      const hidden = document.body.classList.contains('focus-mode') || !panel || panel.classList.contains('collapsed') || window.innerWidth <= 760;
+      map.fitBounds(state.nepalBounds, { paddingTopLeft: [18, 18], paddingBottomRight: [hidden ? 18 : 400, 18] });
+    }
+
+    window.addEventListener('load', updateSaveChip);
+    window.addEventListener('load', syncFromServer);
+    window.addEventListener('load', renderQuickFillButtons);
+    setTimeout(renderQuickFillButtons, 300);
+    setTimeout(renderRecentFillButtons, 320);
+    start();
+  </script>
+</body>
+</html>

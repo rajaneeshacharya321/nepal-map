@@ -1,0 +1,96 @@
+NEPAL MAP - SETUP
+=================
+
+Easiest: just double-click the launcher below. It finds its own folder, does the setup,
+and if something fails it tells you what to paste (the command is copied to your clipboard).
+The manual steps further down are the same thing.
+
+Easy way: double-click the launcher. It does all of the setup below by itself the first time.
+  Windows:  Start Nepal Map (Windows).bat
+  Mac:      Start Nepal Map (Mac).command
+
+If the launcher does not work, or you want to do it by hand, use the commands below.
+The map must be opened through the address http://localhost:8017/index.html
+(not by double-clicking index.html), and always the same address, because your saved
+colours are stored in the browser for that address.
+
+
+WINDOWS
+-------
+1. Install Python (skip if "py -3 --version" already prints a version).
+   Open Command Prompt and run:
+
+     winget install -e --id Python.Python.3.12
+
+   (or download it from https://www.python.org/downloads/ and tick "Add python.exe to PATH").
+   Close and reopen Command Prompt afterwards.
+
+2. Start the map. Replace the path with where you put this folder:
+
+     cd /d "C:\Users\YOUR_NAME\Downloads\NepalMap\app"
+     py -3 server.py 8017
+
+3. Open this address in Chrome:
+
+     http://localhost:8017/index.html
+
+4. To stop it, press Ctrl+C in the Command Prompt window (or close it).
+
+Optional, makes loading faster (only if the folder app\data\min is missing; needs Node.js):
+
+     cd /d "C:\Users\YOUR_NAME\Downloads\NepalMap\app"
+     node --max-old-space-size=6000 tools\optimize_data.js
+
+
+MAC
+---
+1. Open Terminal and go to the folder (replace the path with where you put it):
+
+     cd ~/Downloads/NepalMap
+
+2. Allow the launcher to run and remove the "downloaded from the internet" block:
+
+     chmod +x "Start Nepal Map (Mac).command"
+     xattr -dr com.apple.quarantine .
+
+3. Install Python 3 if needed (skip if "python3 --version" prints a version):
+
+     xcode-select --install
+
+   Wait for the install to finish. (Or: brew install python)
+
+4. Start the map:
+
+     cd app
+     python3 server.py 8017
+
+5. Open this address in Chrome or Safari:
+
+     open http://localhost:8017/index.html
+
+6. To stop it, press Ctrl+C in the Terminal window.
+
+Optional, makes loading faster (only if app/data/min is missing; needs Node.js):
+
+     cd ~/Downloads/NepalMap/app
+     node --max-old-space-size=6000 tools/optimize_data.js
+
+
+TROUBLESHOOTING
+---------------
+- "Address already in use": the map is already running. Just open
+  http://localhost:8017/index.html in your browser.
+- Map stays blank: make sure you opened the http://localhost address, not the file itself.
+- Ward level takes a few seconds the first time: the big ward file loads only when needed.
+- Redo the launcher's one-time setup: delete the hidden file app\.setup_done
+  (Mac: rm app/.setup_done) and run the launcher again.
+- Folder layout: data = map boundaries (data/min = smaller copies used first),
+  tools = data optimiser, backup = previous version of index.html.
+
+
+WHERE YOUR SAVES LIVE
+Saves and colours are stored outside the app folder, so updating or replacing the app never deletes them:
+  Windows: %APPDATA%\NepalMap  (paste that into the Explorer address bar)
+  Mac:     ~/Library/Application Support/NepalMap
+They are kept as plain .json files. Copy that folder to back up or move to another PC.
+The map must be started with the launcher (or server.py) for this to work; a plain python http.server only keeps data in the browser.
