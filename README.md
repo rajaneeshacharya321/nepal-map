@@ -43,4 +43,8 @@ app/
 
 ## Data
 
-Check the licence of the boundary data in `app/data/` before reusing or redistributing it.
+The boundary files in `app/data/` are third-party data. The MIT licence below covers the code in this repository, not those files. Check the data's own licence and credit its source before reusing or redistributing it.
+
+## Licence
+
+The code is released under the [MIT Licence](LICENSE).
